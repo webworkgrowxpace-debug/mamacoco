@@ -1,0 +1,46 @@
+.ingredients { --ground: var(--cocoa); --ink: var(--cream); height: 250svh; }
+.ing-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: max(84px, 9svh) var(--edge) 3.4svh; gap: 2svh; }
+.ing-title { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6svh; padding-left: calc(clamp(56px, 5.6vw, 84px) + 18px); color: var(--honey); }
+.ing-title > span { display: block; }
+.ing-title .t1 { font-size: calc(13svh / .675); }
+.ing-title .t2 { font-size: calc(20svh / .675); }
+.ing-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; position: relative; z-index: 2; }
+.ing { display: grid; justify-items: center; gap: 14px; padding: 8px 2px 12px; position: relative; }
+.float { display: grid; place-content: center; height: 19svh; width: 100%; will-change: transform; }
+.float .bit { height: calc(var(--s) * 16svh); width: auto; max-width: 112%; object-fit: contain; transition: scale .5s var(--out), rotate .5s var(--out); filter: drop-shadow(0 14px 9px rgb(0 0 0 / .5)); }
+.ing.on .bit { scale: 1.28; rotate: -9deg; }
+.ing-name { font-weight: 600; font-size: clamp(.95rem, 1.1vw, 1.12rem); line-height: 1.1; padding: 8px 12px 5px; transition: background .2s, color .2s; text-align: center; }
+.ing.on .ing-name { background: var(--honey); color: var(--cocoa); }
+.ing-answer { display: flex; align-items: center; gap: 12px clamp(20px, 3vw, 54px); border-top: 3px solid var(--honey); padding-top: 2.4svh; min-height: 13svh; }
+.ing-answer p { font-size: clamp(1.1rem, 1.5vw, 1.5rem); line-height: 1.25; flex: none; max-width: 13em; }
+.ing-answer b { font: 900 1.25em/1 var(--display); font-stretch: 76%; color: var(--honey); }
+.ing-answer ul { display: flex; gap: 12px; flex-wrap: wrap; }
+.ing-answer li button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 18px 6px 12px; background: var(--choc); font-weight: 650; line-height: 1.1; text-align: left; transition: background .2s, color .2s; }
+.ing-answer .pack { width: 46px; height: 54px; object-fit: contain; }
+@media (hover: hover) { .ing-answer li button:hover { background: var(--honey); color: var(--cocoa); } }
+.ing :focus-visible, .ing:focus-visible { outline-color: var(--honey); outline-offset: -2px; }
+
+.crumbs { position: absolute; inset: 0; pointer-events: none; }
+.crumbs i { position: absolute; left: calc(var(--i) * 7.4% + 1%); top: calc(18% + mod(var(--i) * 37, 70) * 1%); width: calc(3px + mod(var(--i), 4) * 2px); aspect-ratio: 1; border-radius: 42%; background: var(--terra); animation: drift calc(9s + mod(var(--i), 5) * 2s) calc(var(--i) * -1.7s) infinite alternate ease-in-out; }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(26px, -90px) rotate(160deg); } }
+
+@media (max-width: 899px) {
+  .ingredients { height: 230svh; }
+  .ing-stage { padding: 92px var(--edge) 16px; gap: 10px; }
+  .ing-title { padding-left: 0; gap: 8px; }
+  .ing-title .t1 { font-size: calc(7svh / .675); }
+  .ing-title .t2 { font-size: calc(11.5svh / .675); }
+  .ing-row { grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: center; row-gap: 6px; }
+  .ing { gap: 4px; padding: 2px 0; }
+  .float { height: 10svh; }
+  .float .bit { height: calc(var(--s) * 8.4svh); max-width: 92%; }
+  .ing-name { font-size: .88rem; padding: 6px 5px 4px; min-height: 2.5em; display: grid; place-items: center; }
+  .ing-answer { display: grid; align-content: start; min-height: 178px; padding-top: 12px; gap: 8px; }
+  .ing-answer p { max-width: none; }
+  .ing-answer ul { flex-wrap: nowrap; gap: 8px; }
+  .ing-answer li { flex: 1; min-width: 0; }
+  .ing-answer li button { flex-direction: column; width: 100%; padding: 8px 6px; gap: 6px; text-align: center; font-size: .95rem; height: 100%; }
+  .ing-answer li:only-child button { flex-direction: row; padding: 8px 16px; text-align: left; font-size: 1.05rem; }
+  .ing-answer li .icon { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ingredients { height: auto; } .ing-stage { position: relative; min-height: 100svh; height: auto; } }

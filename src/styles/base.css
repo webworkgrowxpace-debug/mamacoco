@@ -1,0 +1,78 @@
+/* Type. Latin, rupee and Malayalam subsets load only when a page uses those characters. */
+@font-face { font-family: Anybody; src: url('../fonts/anybody.woff2') format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Anybody; src: url('../fonts/anybody-rupee.woff2') format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: Anek; src: url('../fonts/anek-latin.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: Anek; src: url('../fonts/anek-latin-rupee.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: Anek; src: url('../fonts/anek-malayalam.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D; }
+@font-face { font-family: Chilanka; src: url('../fonts/chilanka.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Chilanka; src: url('../fonts/chilanka-malayalam.woff2') format('woff2'); font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D; }
+
+:root {
+  --cream: #fff3dd;
+  --cocoa: #2a120a;
+  --choc: #5a2a16;
+  --honey: #ffb21a;
+  --terra: #d2522a; /* big type only */
+  --clay: #e2703f; /* terracotta light enough for small cocoa text */
+  --brick: #b23f1b;
+  --sage: #9db08c;
+  --leaf: #1f6656;
+  --maroon: #7e1f18;
+  --gold: #c8962e;
+
+  --display: Anybody, 'Arial Narrow', sans-serif;
+  --sans: Anek, system-ui, sans-serif;
+  --hand: Chilanka, 'Comic Sans MS', cursive;
+
+  --edge: clamp(16px, 3.2vw, 52px);
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --squircle: 40%;
+
+  --ground: var(--cream);
+  --ink: var(--cocoa);
+  --hot: var(--honey);
+  --hot-ink: var(--cocoa);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--choc) var(--cream); }
+html.locked { overflow: hidden; scrollbar-gutter: stable; }
+body { background: var(--cream); color: var(--cocoa); font: 450 1.0625rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+main { display: block; }
+section, footer { background-color: var(--ground); color: var(--ink); position: relative; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; user-select: none; -webkit-user-drag: none; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; }
+address { font-style: normal; }
+h1, h2, h3 { font-family: var(--display); font-weight: 900; text-wrap: balance; }
+::selection { background: var(--honey); color: var(--cocoa); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 50%; top: 10px; z-index: 90; translate: -50% -200%; background: var(--cocoa); color: var(--cream); padding: 12px 20px; font-weight: 700; }
+.skip:focus { translate: -50% 0; }
+.clip { display: block; overflow: hidden; }
+.row { display: block; }
+
+/* Dough type: one line of capitals whose width axis is stretched to fill its parent.
+   The line box is exactly the cap height, so lines can be stacked like blocks. */
+.fit {
+  display: block; width: max-content; position: relative; top: .06em;
+  font-family: var(--display); font-variation-settings: 'wdth' var(--w, 60), 'wght' 900;
+  line-height: .675; text-transform: uppercase; white-space: nowrap; letter-spacing: 0;
+  pointer-events: none; /* glyph boxes are taller than the line, and would cover what sits next to them */
+}
+.letter { display: inline-block; font-variation-settings: 'wdth' var(--w, 60), 'wght' 900; transition: font-variation-settings .35s var(--out); }
+
+.fit:not(.set) { visibility: hidden; }
+.sizing, .sizing .letter { transition: none !important; }
+
+.hand { font-family: var(--hand); line-height: 1.25; font-weight: 400; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,58 @@
+.seven { --ground: var(--maroon); --ink: var(--cream); }
+.seven.live { height: 360svh; }
+.seven-stage { height: 100svh; min-height: 620px; overflow: hidden; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; position: relative; isolation: isolate; }
+.seven.live .seven-stage { position: sticky; top: 0; }
+.seven-num { position: absolute; left: 4vw; top: 50%; translate: 0 -50%; font: 900 min(72vw, 132svh)/.7 var(--display); font-stretch: 78%; color: #ad3522; z-index: -1; }
+.seven-num span { display: block; animation: rise7 .5s var(--out); }
+@keyframes rise7 { from { transform: translateY(9%) scaleY(.9); opacity: .3; } }
+.seven-scene { position: relative; height: 100%; }
+.seven-jar { position: absolute; left: 47%; bottom: 10svh; }
+.seven-jar .pack { height: 76svh; width: auto; max-width: none; filter: drop-shadow(0 34px 22px rgb(10 2 0 / .55)); transition: rotate .5s var(--out); }
+.seven-jar.small .pack { height: min(44svh, 388px); margin-left: 12%; }
+@media (hover: hover) { .seven-jar:hover .pack { rotate: -3deg; } }
+.seven-bowl { position: absolute; left: 9%; bottom: 5svh; width: min(30vw, 480px); z-index: 2; }
+.seven-bowl .bit { width: 100%; filter: drop-shadow(0 26px 16px rgb(10 2 0 / .6)); }
+.drop { position: absolute; left: calc(9% + min(15vw, 240px)); bottom: calc(5svh + min(14vw, 220px)); width: 0; height: 0; display: grid; place-items: center; z-index: 1; }
+.drop .bit { width: auto; max-width: none; min-width: 90px; filter: drop-shadow(0 16px 10px rgb(10 2 0 / .5)); }
+.seven:not(.live) .drop { display: none; }
+.seven-text { z-index: 3; padding-right: var(--edge); display: grid; gap: 2.6svh; justify-items: start; }
+.seven-text h2 { font-size: min(7.6vw, 15svh); line-height: .84; font-stretch: 56%; text-transform: uppercase; color: var(--honey); }
+.seven-text ol { display: grid; gap: 2px; }
+.seven-text li { font: 800 clamp(1.15rem, 1.75vw, 1.85rem)/1.24 var(--display); font-stretch: 74%; opacity: .3; transition: opacity .3s, translate .5s var(--out); translate: 14px 0; }
+.seven-text li.in { opacity: 1; translate: 0 0; }
+.seven-one { font-size: clamp(1.5rem, 2.2vw, 2.3rem); color: var(--honey); opacity: 0; translate: 0 10px; transition: opacity .4s, translate .5s var(--out); }
+.seven-one.in { opacity: 1; translate: 0 0; }
+.seven-buy { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; }
+.sizes { display: flex; border: 3px solid var(--ink); }
+.sizes button { min-height: 46px; padding: 6px 16px 4px; font: 800 1rem/1 var(--display); font-stretch: 84%; }
+.sizes [aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+.seven-price { font: 900 2.4rem/1 var(--display); font-stretch: 76%; }
+
+@media (max-width: 899px) {
+  .seven.live { height: 320svh; }
+  .seven-stage { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding-top: 84px; max-height: 920px; }
+  .seven-num { font-size: 110vw; left: -2vw; top: 33%; }
+  .seven-jar { left: 50%; bottom: 0; }
+  .seven-jar .pack { height: 37svh; }
+  .seven-jar.small .pack { height: min(23svh, 49vw); margin-left: 0; }
+  .seven-bowl { left: 4%; bottom: -8px; width: 54vw; }
+  .drop { left: calc(4% + 27vw); bottom: 24vw; }
+  .drop .bit { min-width: 64px; max-width: 120px; }
+  .seven-text { padding: 20px var(--edge) 18px; gap: 10px; }
+  .seven-text h2 { font-size: min(18vw, 10svh); }
+  .seven-text li { font-size: 1.08rem; line-height: 1.22; }
+  .seven-one { font-size: 1.4rem; }
+  .seven-buy { gap: 10px; width: 100%; }
+  .sizes button { padding-inline: 10px; }
+  .seven-price { font-size: 1.9rem; }
+  .seven-buy .btn { white-space: nowrap; }
+}
+@media (max-width: 899px) and (max-height: 720px) { .seven-text li { font-size: .98rem; } .seven-jar .pack { height: 30svh; } }
+@media (max-width: 520px) and (max-height: 780px) { .seven-jar .pack { height: 31svh; } .seven-jar.small .pack { height: 20svh; } .seven-bowl { width: 46vw; } }
+@media (max-width: 520px) and (max-height: 680px) { .seven-jar .pack { height: 24svh; } .seven-bowl { width: 42vw; } }
+
+@media (max-width: 520px) {
+  .seven-buy > .buy, .seven-buy > .btn { flex: 1 0 100%; }
+  .seven-buy .buy > * { flex: 1; justify-content: space-between; }
+  .seven-buy > .btn { justify-content: space-between; }
+}

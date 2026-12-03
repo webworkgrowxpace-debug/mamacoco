@@ -1,0 +1,118 @@
+.opening { --ground: var(--sage); height: 100svh; }
+.opening.live { height: 340svh; }
+.stage { --mama: 33svh; --coco: 39svh; --top: 76px; position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--sage); }
+
+.word { position: absolute; left: var(--edge); right: var(--edge); color: var(--cocoa); }
+.w-mama { display: flex; gap: .02em; }
+.w-mama > div { flex: 1; min-width: 0; }
+.w-mama { top: var(--top); left: calc(var(--edge) + clamp(56px, 5.6vw, 84px) + 18px); font-size: calc(var(--mama) / .675); }
+.w-coco { top: calc(var(--top) + var(--mama) + 1.8svh); height: var(--coco); font-size: calc(var(--coco) / .675); display: flex; gap: .02em; }
+.w-coc { flex: 2; min-width: 0; position: relative; }
+.solo-c { flex: 1; }
+
+/* The last O is a window. It matches the dough letters around it. */
+.o-slot { --rx: 44%; --ry: 33%; border: solid var(--cocoa); border-width: .118em .2em; border-radius: var(--rx) / var(--ry); background: var(--cream); overflow: hidden; }
+.o-slot { flex: none; width: .78em; height: 100%; display: grid; justify-items: center; }
+.o-slot .mama { width: 80%; max-width: none; margin-top: 10%; }
+.opening.live .o-slot { visibility: hidden; }
+
+.fly, .bar, .jar, .hand-bar { position: absolute; will-change: transform; }
+.fly .in, .bar .in, .jar .in, .hand-bar .in { display: block; }
+.stage .bit { width: 100%; filter: drop-shadow(0 16px 10px rgb(28 11 6 / .34)); }
+.stage .pack { width: 100%; filter: drop-shadow(0 26px 18px rgb(28 11 6 / .38)); }
+.f1 { width: 8.5vw; left: 33%; top: 5svh; rotate: -20deg; }
+.f2 { width: 9vw; left: 63%; top: 33svh; }
+.f3 { width: 7.5vw; left: 3%; top: 38svh; rotate: 24deg; }
+.f4 { width: 8.6vw; left: 69%; top: 70svh; }
+.f5 { width: 2.6vw; left: 25%; top: 70svh; rotate: 40deg; }
+.f6 { width: 5.2vw; left: 89%; top: 39svh; rotate: -16deg; }
+.bar { width: min(14.5vw, 24svh); left: 71%; top: 8svh; rotate: 16deg; }
+.jar { width: min(22vw, 36svh); left: 11%; top: 40svh; rotate: -7deg; }
+.hand-bar { width: min(30vw, 47svh); left: 41.5%; top: 25svh; }
+
+.promise { --ground: var(--cream); position: absolute; inset: auto var(--edge) 2.6svh; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 4px 34vw; z-index: 3; }
+.promise h1 { font-size: clamp(1.6rem, 2.55vw, 2.9rem); line-height: .98; font-stretch: 74%; max-width: 12em; }
+.promise p { font-size: clamp(1.02rem, 1.2vw, 1.25rem); line-height: 1.35; font-weight: 550; max-width: 25em; }
+.promise .btn { grid-column: 2; grid-row: 1; justify-self: end; }
+.promise p { grid-column: 1; }
+
+/* Chapter 1, seen through the O */
+.portal { display: none; position: absolute; inset: 0; z-index: 5; background: var(--cocoa); }
+.room { position: absolute; inset: 0; background: var(--cream); overflow: hidden; }
+.opening.live .portal { display: block; }
+.brand { position: absolute; left: 0; top: 0; width: 100vw; height: 100svh; color: var(--cocoa); font-size: 1.0625rem; padding: 13svh 46vw 7svh calc(var(--edge) + 7vw); display: flex; flex-direction: column; justify-content: space-between; gap: 3svh; }
+/* Kasavu: the gold border of her sari */
+.brand::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.6svh; background: linear-gradient(var(--gold) 0 16%, transparent 16% 26%, var(--gold) 26% 82%, transparent 82% 90%, var(--gold) 90%); }
+.amma { position: absolute; left: 3vw; top: 3svh; font: 800 min(31vw, 60svh)/1.2 var(--sans); color: var(--honey); white-space: nowrap; transform-origin: 70% 50%; }
+.brand h2 { position: relative; font-size: min(9.4vw, 18.5svh); line-height: .86; font-stretch: 58%; text-transform: uppercase; text-wrap: nowrap; }
+.about { position: relative; display: grid; gap: 14px; max-width: min(27em, 40vw); font-size: clamp(1.06rem, 1.35vw, 1.4rem); line-height: 1.42; font-weight: 500; }
+.about .hand { font-size: 1.12em; }
+.lady { position: absolute; left: 0; top: 0; height: min(80svh, 50vw); aspect-ratio: 536 / 725; transform-origin: 0 0; color: var(--cocoa); font-size: 1rem; }
+.lady .mama { width: 100%; height: 100%; }
+.m1 { right: 100%; top: 15%; text-align: right; width: 8em; }
+.m1 .note-arrow { margin-left: auto; }
+.m2 { left: 96%; top: 38%; width: 6em; }
+.m3 { right: 95%; bottom: 13%; text-align: right; width: 5.6em; }
+.m3 .note-arrow { margin-left: auto; }
+
+/* Reduced motion: the same two scenes, one under the other */
+.opening:not(.live) { height: auto; }
+.opening:not(.live) .stage { position: relative; height: 200svh; }
+.opening:not(.live) .promise { top: calc(100svh - 2.6svh); bottom: auto; translate: 0 -100%; }
+@media (prefers-reduced-motion: reduce) {
+  .portal { display: block; inset: 100svh 0 0; }
+  .portal .lady { left: 53.5%; top: 16.5svh; }
+}
+
+@media (min-width: 900px) and (max-height: 760px) {
+  .stage { --mama: 31svh; --coco: 36svh; --top: 68px; }
+}
+@media (min-width: 900px) and (max-width: 1180px) { .m3 { display: none; } }
+
+@media (max-width: 899px) {
+  .opening.live { height: 300svh; }
+  /* Four rows share whatever the words and button below leave free. */
+  .stage { --top: 78px; --gap: 7px; --under: 234px; --mama: calc((100svh - var(--top) - var(--under) - 3 * var(--gap)) / 4); --coco: var(--mama); }
+  .w-mama, .w-coco { left: var(--edge); flex-wrap: wrap; gap: var(--gap); height: auto; }
+  .w-mama > div, .w-coc:not(.solo-c) { flex: none; width: 100%; height: var(--mama); }
+  .w-coco { top: calc(var(--top) + 2 * (var(--mama) + var(--gap))); }
+  .solo-c { z-index: 3; }
+  .o-slot { --rx: 43%; --ry: 40%; }
+  .o-slot { flex: 1; width: auto; height: var(--coco); position: relative; z-index: 3; }
+  .jar { width: min(35vw, 1.2 * var(--mama)); left: 62%; top: calc(var(--top) + 2.1 * var(--mama) + 3 * var(--gap)); rotate: 8deg; }
+  .bar { width: min(19vw, 9svh); left: 78%; top: 9svh; }
+  .hand-bar { width: min(47vw, 1.54 * var(--mama)); left: 19%; top: auto; bottom: calc(var(--under) + 6px); z-index: 2; }
+  .f1 { width: 17vw; left: 38%; top: 7.5svh; }
+  .f2 { width: 14vw; left: 46%; top: 38svh; }
+  .f3 { width: 11vw; left: 2%; top: 39svh; }
+  .f4 { width: 14vw; left: 78%; top: auto; bottom: 168px; z-index: 4; }
+  .f5 { width: 8vw; left: 87%; top: 37svh; }
+  .f6 { width: 10vw; left: 88%; top: 56svh; z-index: 4; }
+  .promise { grid-template-columns: 1fr; gap: 7px; inset: auto var(--edge) max(16px, env(safe-area-inset-bottom)); }
+  .promise h1 { font-size: clamp(1.75rem, 8vw, 2.6rem); max-width: none; font-stretch: 68%; }
+  .promise .btn { grid-column: 1; grid-row: auto; justify-self: stretch; justify-content: space-between; margin-top: 4px; }
+
+  .brand { padding: 104px var(--edge) 0; justify-content: flex-start; gap: 18px; }
+  .amma { font-size: 34vw; left: 2vw; top: 45svh; }
+  .brand h2 { font-size: min(21vw, 13svh); line-height: .84; }
+  .about { font-size: 1.06rem; line-height: 1.36; max-width: 31em; }
+  .about .hand { display: none; }
+  .lady { height: min(42svh, 96vw); }
+  .m1 { right: auto; left: 91%; top: 13%; width: 5.6em; text-align: left; }
+  .m1 .note-arrow { scale: -1 1; margin-left: 0; }
+  .m2 { left: 99%; top: 46%; width: 5.4em; }
+  .m3 { display: none; }
+  .note-arrow { width: 3.2em; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .stage { --under: 200px; }
+  .jar { width: min(37vw, 1.4 * var(--mama)); }
+  .f4 { width: 9vw; left: 88%; bottom: 100px; }
+  .brand h2 { font-size: min(19vw, 13svh); }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  /* The stage is two screens tall here, so measure from the bottom of the first. */
+  .hand-bar { bottom: calc(100svh + var(--under) + 6px); }
+  .f4 { bottom: calc(100svh + 168px); }
+  .portal .lady { left: 3.5%; top: auto; bottom: 3.6svh; }
+}
