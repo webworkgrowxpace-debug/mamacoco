@@ -25,3 +25,13 @@ export function VegMark() {
     </span>
   )
 }
+
+/** The brown mark printed on packs made with eggs. `short` fits beside a weight. */
+export function EggMark({ short = false }) {
+  return (
+    <span className={short ? 'veg short' : 'veg'}>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="#fff" stroke="#8a2b12" strokeWidth="2.4" /><path d="M10 5l5 9.4H5z" fill="#8a2b12" /></svg>
+      {short ? 'Has eggs' : 'Non-veg: contains eggs'}
+    </span>
+  )
+}

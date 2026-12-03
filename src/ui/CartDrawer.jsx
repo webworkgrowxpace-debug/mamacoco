@@ -61,7 +61,7 @@ export function CartDrawer() {
                 <span className="cart-thumb" style={{ background: product.ground }}><Pack product={product} sizes="90px" alt="" /></span>
                 <div>
                   <h3>{product.name}</h3>
-                  <p>{product.weight}, {rupees(product.price)} each</p>
+                  <p>{product.weight}, {rupees(product.price)} each{product.egg && ', has eggs'}</p>
                   <div className="cart-controls">
                     <Stepper name={product.name} qty={qty} onChange={(n) => setQty(product.id, n)} />
                     <button type="button" className="bin" onClick={() => setQty(product.id, 0)} aria-label={`Remove ${product.name}`}><Icon name="bin" size={18} /></button>

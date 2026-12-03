@@ -2,15 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { askPriceUrl, rupees } from '../lib/order'
-import { Icon } from './Icon'
+import { EggMark, Icon } from './Icon'
 
 export function Price({ product }) {
   return product.price ? <span className="price">{rupees(product.price)}</span> : <span className="price ask">Price on WhatsApp</span>
 }
 
-/** The weight, and any other size it comes in. */
-export function Weight({ product }) {
-  return <span>{product.weight}{product.sizes?.map((s) => `, or ${s.weight} at ${rupees(s.price)}`)}</span>
+/** The weight, and the egg mark where the pack has one. `all` adds the other sizes it comes in. */
+export function Weight({ product, all = false }) {
+  return (
+    <>
+      <span>{product.weight}{all && product.sizes?.map((s) => `, or ${s.weight} at ${rupees(s.price)}`)}</span>
+      {product.egg && <EggMark short />}
+    </>
+  )
 }
 
 export function Stepper({ name, qty, onChange }) {

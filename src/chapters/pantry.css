@@ -7,6 +7,7 @@
 @media (hover: hover) { .tabs [aria-pressed='false']:hover { background: var(--clay); } }
 
 .shelf { --u: min(19vw, 40svh); padding: 8svh var(--edge) 0; background: none; isolation: isolate; }
+.shelf.s-biscuits { --ground: var(--cream); background: var(--cream); }
 .shelf.s-choco { --ground: var(--sage); background: var(--sage); }
 .shelf.s-bars { --ground: var(--cream); background: var(--cream); }
 .shelf.s-mixes { --ground: var(--clay); --btn-t: var(--cream); background: var(--clay); --hot: var(--honey); }
@@ -26,46 +27,53 @@
 }
 .spot-label { --hot: var(--clay); height: 174px; padding-top: 34px; width: 100%; min-width: 150px; display: grid; align-content: start; justify-items: start; gap: 6px; }
 .spot-label h3 { font-size: clamp(1.02rem, 1.28vw, 1.3rem); line-height: 1.04; font-stretch: 76%; min-height: 2.08em; display: flex; align-items: flex-end; }
-.spot-label p { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.spot-label p { display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; }
 .spot-label .btn, .spot-label .stepper { min-height: 46px; }
 .spot-label .stepper button { height: 46px; width: 44px; }
 .shelf.s-mixes .spot-label { --hot: var(--honey); }
-.shelf.s-cookies ul, .shelf.s-choco ul, .shelf.s-bars ul, .shelf.s-mixes ul { z-index: 1; }
+.shelf.s-cookies ul, .shelf.s-biscuits ul, .shelf.s-choco ul, .shelf.s-bars ul, .shelf.s-mixes ul { z-index: 1; }
 
 /* Uneven on purpose: no two shelves are packed the same way */
-.s-choco ul { justify-content: flex-start; gap: 7vw; padding-left: 9vw; }
+.s-biscuits ul { justify-content: flex-end; gap: 5vw; padding-right: 3vw; }
+.s-choco ul { justify-content: flex-start; gap: 4vw; padding-left: 2vw; }
 .s-bars { --u: min(28vw, 54svh); }
 .s-bars ul { justify-content: flex-end; gap: 9vw; padding-right: 12vw; }
 .s-mixes { --u: min(27vw, 52svh); }
 .s-mixes ul { justify-content: center; gap: 14vw; }
-.s-choco { --u: min(26vw, 50svh); }
-.s-choco .shelf-note { top: 14svh; }
+.s-biscuits { --u: min(24vw, 46svh); }
+.s-choco { --u: min(20vw, 42svh); }
 
 .solo .shelf { --u: min(25vw, 54svh); min-height: 84svh; display: flex; flex-direction: column; justify-content: flex-end; }
 .solo .s-cookies { --u: min(19vw, 52svh); }
 
 @media (max-width: 899px) {
-  .pantry { padding-top: 112px; }
+  .pantry { --label: 190px; padding-top: 112px; }
   .pantry-head h2 { font-size: calc(10.5svh / .675); margin-bottom: 20px; }
   .tabs button { min-height: 48px; padding-inline: 15px; font-size: 1rem; }
-  .shelf, .s-bars, .s-mixes, .s-choco, .solo .shelf, .solo .s-cookies { --u: 44vw; padding-top: 96px; min-height: 0; }
-  .shelf ul, .s-choco ul, .s-bars ul, .s-mixes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 0; }
+  .shelf, .s-biscuits, .s-bars, .s-mixes, .s-choco, .solo .shelf, .solo .s-cookies { --u: 44vw; padding-top: 96px; min-height: 0; }
+  .shelf ul, .s-biscuits ul, .s-choco ul, .s-bars ul, .s-mixes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 0; }
   .shelf ul::before { display: none; }
   .spot { align-content: end; justify-items: stretch; }
-  .gone { display: grid; align-content: end; justify-items: center; gap: 12px; position: relative; padding-bottom: 180px; }
+  .gone { display: grid; align-content: end; justify-items: center; gap: 12px; position: relative; padding-bottom: calc(var(--label) + 6px); }
   .gone .hand { font-size: 1.25rem; line-height: 1.1; rotate: -5deg; max-width: 7em; text-align: center; text-wrap: balance; }
   .gone .bit { width: 66%; filter: drop-shadow(0 6px 4px rgb(28 11 6 / .34)); }
-  .spot::before, .gone::before { content: ''; position: absolute; inset: auto -40px 158px; height: 26px; background: linear-gradient(#7a4022 0 7px, var(--choc) 7px); box-shadow: 0 12px 12px -6px rgb(28 11 6 / .38); z-index: -1; }
+  .spot::before, .gone::before { content: ''; position: absolute; inset: auto -40px calc(var(--label) - 16px); height: 26px; background: linear-gradient(#7a4022 0 7px, var(--choc) 7px); box-shadow: 0 12px 12px -6px rgb(28 11 6 / .38); z-index: -1; }
   .spot:nth-child(odd)::before { left: calc(-1 * var(--edge)); right: -8px; }
   .spot:nth-child(even)::before, .gone::before { right: calc(-1 * var(--edge)); left: -8px; }
   .spot-pack { justify-self: center; }
-  .spot-label { height: 174px; padding-top: 28px; min-width: 0; }
+  .spot-label { height: var(--label); padding-top: 28px; min-width: 0; }
   .spot-label h3 { font-size: 1.1rem; }
   .spot-label .btn { padding-inline: 14px; gap: 9px; white-space: nowrap; }
   .spot-label .price.ask { font-size: .98rem; }
   .shelf-name { bottom: auto; top: 52px; font-size: calc(12svh / .675); }
   .shelf-note { top: 16px; font-size: 1.15rem; }
-  .s-choco .shelf-note { top: 16px; }
   .s-bars .spot-pack .pack, .s-mixes .spot-pack .pack { height: calc(var(--h) * 62vw); }
   .s-mixes .spot-pack .pack { height: calc(var(--h) * 50vw); }
 }
+
+@media (max-width: 379px) {
+  .pantry { --label: 206px; }
+  .spot-label .btn { padding-inline: 10px; gap: 5px; font-size: .95rem; }
+}
+
+@media (max-width: 339px) { .spot-label a.btn .icon { display: none; } }

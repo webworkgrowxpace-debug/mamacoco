@@ -33,6 +33,8 @@
 .price { font: 900 1.5rem/1 var(--display); font-stretch: 80%; white-space: nowrap; }
 .price.ask { font-size: 1.05rem; }
 .veg { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.veg.short { gap: 6px; white-space: nowrap; line-height: 1; }
+.veg.short svg { width: 15px; height: 15px; flex: none; }
 .fine { font-size: .95rem; line-height: 1.45; opacity: .86; }
 
 /* Pen notes */
@@ -87,7 +89,7 @@
 .cart-body { padding: 8px 24px 36px; }
 .cart-lines li { display: grid; grid-template-columns: 86px 1fr auto; gap: 16px; padding: 18px 0; border-bottom: 2px dashed rgb(42 18 10 / .28); }
 .cart-thumb { width: 86px; height: 98px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 8px 6px; }
-.cart-thumb .pack { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.cart-thumb .pack { width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
 .cart-lines h3 { font-size: 1.08rem; line-height: 1.1; font-stretch: 84%; }
 .cart-lines p { font-size: .97rem; margin: 3px 0 10px; }
 .cart-lines b { font: 900 1.15rem/1.1 var(--display); font-stretch: 80%; }

@@ -3,7 +3,7 @@ import { gsap, ScrollTrigger, useScene } from '../lib/motion'
 import { bitSize, day } from '../data/story'
 import { byId } from '../data/products'
 import { Bit, Pack } from '../ui/Pack'
-import { Buy, Price } from '../ui/Buy'
+import { Buy, Price, Weight } from '../ui/Buy'
 import { Icon } from '../ui/Icon'
 import './day.css'
 
@@ -113,7 +113,7 @@ export function Day({ openSnack }) {
                   <div className="day-card">
                     <p className="hand">{d.tell}</p>
                     <h3>{p.name}</h3>
-                    <p className="day-cost"><Price product={p} /><span>{p.weight}</span></p>
+                    <p className="day-cost"><Price product={p} /><Weight product={p} /></p>
                     <Buy product={p} />
                   </div>
                 </article>

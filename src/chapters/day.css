@@ -56,16 +56,16 @@
   .day-clock em { margin: 0; }
   .day-sky span { width: 30vw; transform: translate(calc(var(--p) * 100vw - 15vw), calc(44svh - sin(var(--p) * 180deg) * 34svh)); }
   .day-pack { left: 0; right: 0; bottom: 204px; }
-  .day-panel:nth-child(3) .day-pack { right: auto; }
+  .day-panel:nth-child(3) .day-pack { left: 4vw; right: auto; }
   .day-pack .pack { height: calc(var(--h) * min(36svh, 72vw)); max-width: 92vw; }
   .day-panel:nth-child(2) .day-pack { bottom: 190px; }
   .day-panel:nth-child(2) .day-pack .pack { height: 47svh; }
-  .day-card { left: var(--edge); right: var(--edge); width: auto; bottom: 6px; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: end; padding-top: 10px; min-height: 190px; align-content: start; }
+  .day-card { left: var(--edge); right: var(--edge); width: auto; bottom: 6px; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: end; padding-top: 10px; min-height: 190px; align-content: start; }
   /* The sleeve in this photo runs down behind the words. */
   .day-panel:nth-child(2) .day-card { left: 0; right: 0; padding-inline: var(--edge); background: var(--ground); }
   .day-card .hand { grid-column: 1 / -1; font-size: 1.28rem; }
   .day-card h3 { font-size: 1.4rem; grid-column: 1 / -1; }
-  .day-cost { margin: 0; align-self: center; }
+  .day-cost { margin: 0; align-self: center; flex-wrap: wrap; gap: 4px 10px; }
   .day-panel .bit { width: 18vw; }
   .day-panel .db0 { left: 77vw; top: 1svh; }
   .day-panel .db1 { right: 4vw; bottom: 210px; width: 14vw; }

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { categories, products } from '../data/products'
+import { bitSize } from '../data/story'
 import { gsap, isCalm, settle, useScene } from '../lib/motion'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
@@ -8,9 +9,16 @@ import './pantry.css'
 
 const shelfNote = {
   cookies: 'top shelf. nice try.',
+  biscuits: 'next to the chai tin',
   choco: 'usually hidden behind the rice',
   bars: 'for pockets and school bags',
   mixes: 'one spoon, then one more',
+}
+
+// Two to a shelf on phones, so an odd one leaves a gap. Nobody saw anything.
+const gone = {
+  cookies: ['there was one here', 'cookie-broken'],
+  biscuits: ['this one got out', 'ragi-cookie'],
 }
 
 /** The shop: one real shelf per category, with the price labels on the shelf edge. */
@@ -62,13 +70,12 @@ export function Pantry({ openSnack }) {
                     </button>
                     <div className="spot-label">
                       <h3>{p.name}</h3>
-                      <p><Price product={p} /><Weight product={p} /></p>
+                      <p><Price product={p} /><Weight product={p} all /></p>
                       <Buy product={p} label="Add" />
                     </div>
                   </li>
                 ))}
-                {/* Two to a shelf on phones, so an odd one leaves a gap. Nobody saw anything. */}
-                {items.length % 2 === 1 && <li className="gone" aria-hidden="true"><p className="hand">there was one here</p><Bit img="cookie-broken" w={444} h={198} /></li>}
+                {items.length % 2 === 1 && gone[c.id] && <li className="gone" aria-hidden="true"><p className="hand">{gone[c.id][0]}</p><Bit img={gone[c.id][1]} w={bitSize[gone[c.id][1]][0]} h={bitSize[gone[c.id][1]][1]} /></li>}
               </ul>
             </section>
           )

@@ -10,7 +10,7 @@ import { Pack, Bit } from './Pack'
 import { Buy } from './Buy'
 import { Fit } from './Fit'
 import { Note } from './Note'
-import { Icon, VegMark } from './Icon'
+import { EggMark, Icon, VegMark } from './Icon'
 
 /** Full product view: the pack in its own colour world, tilting under the pointer. */
 export function Snack({ id, open, close }) {
@@ -23,13 +23,13 @@ export function Snack({ id, open, close }) {
 }
 
 // Only what the name, the pack line or the catalogue's ingredient list says.
-const tasteOf = (id) => (id === 'signature-7' ? seven : ingredients.filter((i) => i.in.includes(id)).map((i) => ({ ...i, name: i.label })))
+const tasteOf = (id) => (id === 'signature-7' ? seven : ingredients.filter((i) => i.in.includes(id) || i.also?.includes(id)).map((i) => ({ ...i, name: i.label })))
 
 function SnackBody({ product, open, close }) {
   const stage = useRef(null)
   const sizes = sizesOf(product)
   const [size, setSize] = useState(product) // the same snack in another pack
-  const ownPhoto = size.pack !== product.pack
+  const tiny = size.pack !== product.pack && size.pack.w < 500 // a low-resolution photo of this size
   const { setOpen, count, landed, pulse } = useCart()
   const taste = tasteOf(product.id)
   const at = products.indexOf(product)
@@ -65,7 +65,7 @@ function SnackBody({ product, open, close }) {
     <div className="snack-grid" style={{ '--ground': product.ground, '--ink': product.ink }}>
       <div className="snack-stage" ref={stage}>
         <p className="snack-big" aria-hidden="true">{product.big.map((l) => <span key={l}><Fit>{l}</Fit></span>)}</p>
-        <div className={ownPhoto ? 'snack-pack small' : 'snack-pack'} style={{ '--real': `${size.pack.w}px` }}><Pack product={size} sizes="(min-width: 900px) 46vw, 86vw" eager /></div>
+        <div className={tiny ? 'snack-pack small' : 'snack-pack'} style={{ '--real': `${size.pack.w}px` }}><Pack product={size} sizes="(min-width: 900px) 46vw, 86vw" eager /></div>
         {product.bits.map((b, i) => <Bit key={b} img={b} className={`b${i}`} eager />)}
         <Note className="snack-note" arrow="swoop">{product.note}</Note>
       </div>
@@ -95,6 +95,7 @@ function SnackBody({ product, open, close }) {
           </div>
         )}
         {product.veg && <VegMark />}
+        {product.egg && <EggMark />}
         {product.made && <p className="snack-made"><b>Ingredients</b> {product.made}.</p>}
         <p className="fine">{product.made ? 'Allergens and storage' : 'Ingredients, allergens and storage'} are printed on the label. <a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
         <div className="snack-turn">

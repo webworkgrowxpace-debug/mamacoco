@@ -50,7 +50,7 @@ export function Hamper() {
   })
 
   useEffect(() => {
-    const els = dropped.current.map((key) => well.current.querySelector(`[data-key="${key}"] .pack`)).filter(Boolean)
+    const els = dropped.current.map((key) => well.current.querySelector(`[data-key="${key}"] > *`)).filter(Boolean)
     dropped.current = []
     if (!els.length || isCalm()) return
     gsap.fromTo(els, { y: -460, rotation: (i) => (i % 2 ? -22 : 22), autoAlpha: 0 }, { y: 0, rotation: 0, duration: 0.62, ease: 'bounce.out', stagger: 0.09, clearProps: 'transform' })
@@ -79,19 +79,21 @@ export function Hamper() {
             <div className="gift-well" ref={well}>
               {visible.map((p, i) => {
                 const pr = byId[p.id]
+                const long = pr.pack.w > pr.pack.h * 1.6 // a wrapper lying down would vanish in the box, so it stands on end
+                const wide = (pr.shelf * pr.pack.w) / pr.pack.h
                 const gap = Math.min(27, 74 / (visible.length - 1 || 1)) // a few packs huddle in the middle
                 const left = 50 + (i - (visible.length - 1) / 2) * gap
                 return (
                   <button
                     type="button"
-                    className={`gift-item ${i % 2 ? 'behind' : ''}`}
+                    className={`gift-item ${i % 2 ? 'behind' : ''} ${long ? 'long' : ''}`}
                     key={p.key}
                     data-key={p.key}
                     aria-label={`Take one ${pr.name} out`}
                     onClick={() => takeOut(p.id, p.key)}
-                    style={{ '--x': `${left}%`, rotate: `${TILT[p.key % TILT.length]}deg`, '--h': pr.shelf, '--half': ((pr.shelf * pr.pack.w) / pr.pack.h / 2).toFixed(3) }}
+                    style={{ '--x': `${left}%`, rotate: `${TILT[p.key % TILT.length]}deg`, '--h': pr.shelf, '--w': wide.toFixed(3), '--half': ((long ? pr.shelf : wide) / 2).toFixed(3) }}
                   >
-                    <Pack product={pr} sizes="220px" alt="" />
+                    {long ? <span className="on-end"><Pack product={pr} sizes="220px" alt="" /></span> : <Pack product={pr} sizes="220px" alt="" />}
                   </button>
                 )
               })}
@@ -123,7 +125,7 @@ export function Hamper() {
               return (
                 <li key={p.id} className={qty ? 'on' : ''}>
                   <span className="pick-thumb"><Pack product={p} sizes="72px" alt="" /></span>
-                  <span className="pick-name">{p.name}<small>{p.weight}, {rupees(p.price)}</small></span>
+                  <span className="pick-name">{p.name}<small>{p.weight}, {rupees(p.price)}{p.egg && ', has eggs'}</small></span>
                   {qty
                     ? <Stepper name={`${p.name} in the hamper`} qty={qty} onChange={(n) => (n > qty ? drop(p.id) : takeOut(p.id))} />
                     : <button type="button" className="round small" onClick={() => drop(p.id)} aria-label={`Put ${p.name} in the hamper`}><Icon name="plus" size={18} /></button>}

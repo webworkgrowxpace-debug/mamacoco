@@ -4,7 +4,7 @@ import { bitSize } from '../data/story'
 import { isCalm, whileVisible } from '../lib/motion'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
-import { Buy, Price } from '../ui/Buy'
+import { Buy, Price, Weight } from '../ui/Buy'
 import { Note } from '../ui/Note'
 import { Icon } from '../ui/Icon'
 import './table.css'
@@ -164,7 +164,7 @@ export function Table({ openSnack }) {
         <div aria-live="polite">
           <h2 key={product.id}>{product.name}</h2>
           <p>{product.line}</p>
-          <p className="table-cost"><Price product={product} /><span>{product.weight}</span></p>
+          <p className="table-cost"><Price product={product} /><Weight product={product} /></p>
         </div>
         <div className="table-act">
           <button type="button" className="btn line" onClick={() => openSnack(product.id)}><span>Explore product</span></button>

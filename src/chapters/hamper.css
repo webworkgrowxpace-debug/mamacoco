@@ -17,6 +17,11 @@
 .gift-item.behind { z-index: 1; bottom: 7%; }
 .gift-item .pack { height: calc(var(--h) * var(--u)); width: auto; max-width: none; filter: drop-shadow(0 8px 8px rgb(28 11 6 / .35)); transition: translate .35s var(--out); }
 @media (hover: hover) { .gift-item:hover .pack { translate: 0 -18px; } }
+.gift-item.long { bottom: calc(.2 * var(--u)); }
+.gift-item.long.behind { bottom: calc(.3 * var(--u)); }
+.on-end { display: block; position: relative; width: calc(var(--h) * var(--u)); height: calc(var(--w) * var(--u)); }
+.on-end .pack { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 90deg; }
+@media (hover: hover) { .gift-item:hover .on-end .pack { translate: -50% calc(-50% - 18px); } }
 .gift-well .mama { position: absolute; left: 50%; bottom: 0; translate: -50% 12%; height: calc(var(--box) * 1.9); width: auto; max-width: none; }
 .gift-front { position: absolute; left: 0; right: 0; bottom: 0; height: var(--box); background: #c9783e; z-index: 3; display: grid; place-items: center; box-shadow: 0 34px 34px -18px rgb(28 11 6 / .6); pointer-events: none; }
 .gift-front::before { content: ''; position: absolute; inset: 0; background: var(--choc); opacity: .3; -webkit-mask: url(/img/pattern.svg) 0 0 / 150px; mask: url(/img/pattern.svg) 0 0 / 150px; }
