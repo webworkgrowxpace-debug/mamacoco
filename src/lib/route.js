@@ -4,7 +4,7 @@ import { byId } from '../data/products'
 // Product pages live at #/snack/<id>, so they can be shared and the back button closes them.
 const read = () => {
   const id = location.hash.match(/^#\/snack\/([\w-]+)$/)?.[1]
-  return id && byId[id] ? id : null
+  return id && byId[id] ? (byId[id].of ?? id) : null
 }
 
 export function useSnackRoute() {

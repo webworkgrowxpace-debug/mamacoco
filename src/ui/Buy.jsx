@@ -8,6 +8,11 @@ export function Price({ product }) {
   return product.price ? <span className="price">{rupees(product.price)}</span> : <span className="price ask">Price on WhatsApp</span>
 }
 
+/** The weight, and any other size it comes in. */
+export function Weight({ product }) {
+  return <span>{product.weight}{product.sizes?.map((s) => `, or ${s.weight} at ${rupees(s.price)}`)}</span>
+}
+
 export function Stepper({ name, qty, onChange }) {
   return (
     <span className="stepper" role="group" aria-label={`Quantity of ${name}`}>

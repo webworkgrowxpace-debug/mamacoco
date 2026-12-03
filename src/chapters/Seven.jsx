@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { gsap, useScene } from '../lib/motion'
 import { seven } from '../data/story'
-import { byId } from '../data/products'
-import { rupees, whatsappUrl } from '../lib/order'
+import { byId, sizesOf } from '../data/products'
+import { rupees } from '../lib/order'
 import { Bit, Pack } from '../ui/Pack'
 import { Buy } from '../ui/Buy'
-import { Icon } from '../ui/Icon'
 import './seven.css'
 
-const mix = byId['signature-7']
-const ask150 = whatsappUrl('Hello Mama Coco, please share the price of Signature 7 Mix (150g).')
+const jars = sizesOf(byId['signature-7'])
 
 /** Chapter 5: the numeral counts to seven as each ingredient lands in the bowl. */
 export function Seven({ openSnack }) {
-  const [size, setSize] = useState('250g')
+  const [size, setSize] = useState(jars[0])
   const [lit, setLit] = useState(7)
 
   const root = useScene((q, { desk, calm, root }) => {
@@ -52,10 +50,8 @@ export function Seven({ openSnack }) {
         <p className="seven-num" aria-hidden="true"><span key={lit}>{lit}</span></p>
 
         <div className="seven-scene">
-          <button type="button" className={`seven-jar ${size === '150g' ? 'small' : ''}`} onClick={() => openSnack('signature-7')} aria-label="Explore Signature 7 Mix">
-            {size === '150g'
-              ? <Pack file="signature-7-small" w={328} h={388} sizes="328px" alt="" />
-              : <Pack product={mix} sizes="(min-width: 900px) 26vw, 44vw" alt="" />}
+          <button type="button" className={`seven-jar ${size.of ? 'small' : ''}`} onClick={() => openSnack('signature-7')} aria-label="Explore Signature 7 Mix">
+            <Pack key={size.id} product={size} sizes={size.of ? '328px' : '(min-width: 900px) 26vw, 44vw'} alt="" />
           </button>
           <div className="seven-bowl"><Bit img="mix-bowl" w={424} h={261} /></div>
           {seven.map((s) => <span className="drop" key={s.name} aria-hidden="true"><Bit img={s.img} w={s.w} h={s.h} /></span>)}
@@ -69,11 +65,10 @@ export function Seven({ openSnack }) {
           <p className={`seven-one hand ${lit === 7 ? 'in' : ''}`}>One signature mix.</p>
           <div className="seven-buy">
             <div className="sizes" role="group" aria-label="Pack size">
-              {['250g', '150g'].map((s) => <button type="button" key={s} aria-pressed={size === s} onClick={() => setSize(s)}>{s}</button>)}
+              {jars.map((j) => <button type="button" key={j.id} aria-pressed={size === j} onClick={() => setSize(j)}>{j.weight}</button>)}
             </div>
-            {size === '250g'
-              ? <><b className="seven-price">{rupees(mix.price)}</b><Buy product={mix} /></>
-              : <a className="btn" href={ask150} target="_blank" rel="noreferrer"><span>Ask the 150g price</span><Icon name="out" size={16} /></a>}
+            <b className="seven-price">{rupees(size.price)}</b>
+            <Buy key={size.id} product={size} />
           </div>
         </div>
       </div>

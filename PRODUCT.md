@@ -26,7 +26,7 @@ Homemade with love. Small-batch homemade treats, crafted for the moments worth s
 
 ## Capabilities and Constraints
 
-- Catalogue, weights and prices: `src/data/products.js`. Prices and weights come from the previous Mama Coco storefront; Wheat Cookies 150g has no confirmed price, so the site asks on WhatsApp.
+- Catalogue, weights and prices: `src/data/products.js`. Prices, weights and ingredients come from Mama Coco's WhatsApp catalogue (wa.me/c/917558888422, read on 3 December 2026). Homestyle Wheat Cookies and Wheat Cookies are not in that catalogue, so the site asks for the price on WhatsApp. The catalogue's struck-out prices are not shown.
 - Orders go to the WhatsApp number in `src/data/site.js`. No online payment.
 - No discounts, offers, certifications, nutrition figures, health claims or testimonials unless Mama Coco confirms them.
 

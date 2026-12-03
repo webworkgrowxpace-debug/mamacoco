@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { byId, categoryLabel, products } from '../data/products'
+import { useEffect, useRef, useState } from 'react'
+import { byId, categoryLabel, products, sizesOf } from '../data/products'
 import { site } from '../data/site'
 import { ingredients, seven } from '../data/story'
 import { gsap, isCalm } from '../lib/motion'
@@ -22,11 +22,14 @@ export function Snack({ id, open, close }) {
   )
 }
 
-// Only what the name, the pack line or the Signature 7 list says. The full list is on the label.
+// Only what the name, the pack line or the catalogue's ingredient list says.
 const tasteOf = (id) => (id === 'signature-7' ? seven : ingredients.filter((i) => i.in.includes(id)).map((i) => ({ ...i, name: i.label })))
 
 function SnackBody({ product, open, close }) {
   const stage = useRef(null)
+  const sizes = sizesOf(product)
+  const [size, setSize] = useState(product) // the same snack in another pack
+  const ownPhoto = size.pack !== product.pack
   const { setOpen, count, landed, pulse } = useCart()
   const taste = tasteOf(product.id)
   const at = products.indexOf(product)
@@ -62,7 +65,7 @@ function SnackBody({ product, open, close }) {
     <div className="snack-grid" style={{ '--ground': product.ground, '--ink': product.ink }}>
       <div className="snack-stage" ref={stage}>
         <p className="snack-big" aria-hidden="true">{product.big.map((l) => <span key={l}><Fit>{l}</Fit></span>)}</p>
-        <div className="snack-pack"><Pack product={product} sizes="(min-width: 900px) 46vw, 86vw" eager /></div>
+        <div className={ownPhoto ? 'snack-pack small' : 'snack-pack'} style={{ '--real': `${size.pack.w}px` }}><Pack product={size} sizes="(min-width: 900px) 46vw, 86vw" eager /></div>
         {product.bits.map((b, i) => <Bit key={b} img={b} className={`b${i}`} eager />)}
         <Note className="snack-note" arrow="swoop">{product.note}</Note>
       </div>
@@ -72,12 +75,17 @@ function SnackBody({ product, open, close }) {
         <h2>{product.name}</h2>
         <p className="snack-line">{product.line}</p>
         <dl>
-          <div><dt>Pack</dt><dd>{product.weight}</dd></div>
-          <div><dt>Price</dt><dd>{product.price ? rupees(product.price) : 'On WhatsApp'}</dd></div>
+          <div>
+            <dt>Pack</dt>
+            <dd>{sizes.length > 1
+              ? <span className="sizes" role="group" aria-label="Pack size">{sizes.map((s) => <button type="button" key={s.id} aria-pressed={s === size} onClick={() => setSize(s)}>{s.weight}</button>)}</span>
+              : product.weight}</dd>
+          </div>
+          <div><dt>Price</dt><dd aria-live="polite">{size.price ? rupees(size.price) : 'On WhatsApp'}</dd></div>
           <div><dt>Shelf</dt><dd>{categoryLabel(product.category)}</dd></div>
         </dl>
         <div className="snack-act">
-          <Buy product={product} className="big" />
+          <Buy key={size.id} product={size} className="big" />
           {count > 0 && <button type="button" className="btn line" data-box onClick={() => { close(); setOpen(true) }}><span>See your {site.box}</span><b key={pulse?.n ?? 0} className={pulse ? 'tally bump' : 'tally'}>{landed}</b></button>}
         </div>
         {taste.length > 0 && (
@@ -87,7 +95,8 @@ function SnackBody({ product, open, close }) {
           </div>
         )}
         {product.veg && <VegMark />}
-        <p className="fine">Ingredients, allergens and storage are printed on the label. <a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
+        {product.made && <p className="snack-made"><b>Ingredients</b> {product.made}.</p>}
+        <p className="fine">{product.made ? 'Allergens and storage' : 'Ingredients, allergens and storage'} are printed on the label. <a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
         <div className="snack-turn">
           <button type="button" onClick={() => open(prev.id)}><Icon name="left" size={18} /><Pack product={prev} sizes="48px" alt="" /><span>{prev.name}</span></button>
           <button type="button" onClick={() => open(next.id)}><span>{next.name}</span><Pack product={next} sizes="48px" alt="" /><Icon name="right" size={18} /></button>

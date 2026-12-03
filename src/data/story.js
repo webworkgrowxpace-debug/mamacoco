@@ -1,18 +1,18 @@
 // Words and arrangement for the storytelling chapters.
 
-// Only pairings that appear in a product's name, pack line or the Signature 7 list.
+// Only pairings from a product's name, pack line or the catalogue's ingredient lists. Four at most fit the answer.
 // x/y: resting place on the "laid out" grid is computed; from: scatter start (vw, vh, deg, depth).
 export const ingredients = [
   { id: 'oats', label: 'Oats', img: 'oat-d', w: 122, h: 112, size: 0.62, from: [-34, -26, -60, 1.6], in: ['mini-oats-cookies', 'oats-cookies', 'nutella-oats-bar'] },
   { id: 'wheat', label: 'Wheat', img: 'wheat', w: 354, h: 235, size: 0.92, from: [30, -30, 30, 1.9], in: ['mini-wheat-cookies', 'wheat-cookies', 'homestyle-wheat-cookies'] },
   { id: 'makhana', label: 'Makhana', img: 'makhana-b', w: 242, h: 240, size: 0.95, from: [-8, 30, 80, 2.1], in: ['classic-granola-bar'] },
-  { id: 'almonds', label: 'Almonds', img: 'almond-a', w: 248, h: 224, size: 0.9, from: [38, 14, -90, 1.4], in: ['signature-7'] },
-  { id: 'cashews', label: 'Cashews', img: 'cashew-a', w: 234, h: 300, size: 0.95, from: [-40, 20, 120, 1.5], in: ['signature-7'] },
+  { id: 'almonds', label: 'Almonds', img: 'almond-a', w: 248, h: 224, size: 0.9, from: [38, 14, -90, 1.4], in: ['signature-7', 'classic-granola-bar', 'choco-balls', 'protein-mix'] },
+  { id: 'cashews', label: 'Cashews', img: 'cashew-a', w: 234, h: 300, size: 0.95, from: [-40, 20, 120, 1.5], in: ['signature-7', 'mini-oats-cookies', 'oats-cookies', 'protein-mix'] },
   { id: 'hazelnuts', label: 'Hazelnuts', img: 'hazel-a', w: 236, h: 244, size: 0.9, from: [10, -36, -40, 1.3], in: ['nutella-oats-bar'] },
-  { id: 'pumpkin', label: 'Pumpkin seeds', img: 'pumpkin-b', w: 148, h: 244, size: 0.82, from: [-22, 4, 150, 1.2], in: ['signature-7'] },
-  { id: 'fruit', label: 'Dried fruits', img: 'fruit-b', w: 196, h: 158, size: 0.75, from: [22, 34, 60, 1.7], in: ['classic-granola-bar'] },
+  { id: 'pumpkin', label: 'Pumpkin seeds', img: 'pumpkin-b', w: 148, h: 244, size: 0.82, from: [-22, 4, 150, 1.2], in: ['signature-7', 'mini-oats-cookies', 'oats-cookies', 'protein-mix'] },
+  { id: 'fruit', label: 'Dried fruits', img: 'fruit-b', w: 196, h: 158, size: 0.75, from: [22, 34, 60, 1.7], in: ['classic-granola-bar', 'choco-balls'] },
   { id: 'rose', label: 'Rose petals', img: 'rose', w: 316, h: 310, size: 1.05, from: [44, -8, -30, 1.1], in: ['signature-7'] },
-  { id: 'chocolate', label: 'Chocolate', img: 'choc-chunk', w: 303, h: 292, size: 1, from: [-46, -4, 40, 1.8], in: ['choco-butter-cookies', 'choco-balls', 'nutella-oats-bar'] },
+  { id: 'chocolate', label: 'Chocolate', img: 'choc-chunk', w: 303, h: 292, size: 1, from: [-46, -4, 40, 1.8], in: ['choco-butter-cookies', 'choco-balls', 'nutella-oats-bar', 'mini-wheat-cookies'] },
 ]
 
 // A wall calendar, the way every Kerala kitchen has one. No real dates, only moods.
@@ -27,7 +27,7 @@ export const calendar = [
 export const day = [
   { at: 7 * 60, product: 'protein-mix', bits: ['almond-b', 'pumpkin-b'], say: ['Up', 'early'], tell: 'The first spoon of the day is the quiet one.', ground: '#fff3dd', ink: '#2a120a' },
   { at: 11 * 60, product: 'nutella-oats-bar', bits: ['hazel-c', 'oat-d'], say: ['Hold', 'on'], tell: 'Lunch is an hour away. This is how you get there.', ground: '#ffb21a', ink: '#2a120a' },
-  { at: 16 * 60, product: 'homestyle-wheat-cookies', bits: ['cookie-broken', 'wheat'], say: ['Chai', 'time'], tell: 'Four o’clock. The kettle is on and the lid comes off.', ground: '#c2451d', ink: '#fff3dd' },
+  { at: 16 * 60, product: 'mini-wheat-cookies', bits: ['cookie-mini-a', 'wheat'], say: ['Chai', 'time'], tell: 'Four o’clock. The kettle is on and the lid comes off.', ground: '#c2451d', ink: '#fff3dd' },
   { at: 20 * 60 + 30, product: 'choco-balls', bits: ['choc-chunk', 'splash'], say: ['Just', 'one'], tell: 'After dinner, everyone takes one. Then everyone lies.', ground: '#7e1f18', ink: '#fff3dd' },
   { at: 23 * 60 + 45, product: 'choco-butter-cookies', bits: ['choco-butter-pile', 'splash'], say: ['Lights', 'off'], tell: 'The kitchen is dark. The jar is not where it was.', ground: '#1c0b06', ink: '#ffb21a' },
 ]

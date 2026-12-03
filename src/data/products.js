@@ -1,5 +1,8 @@
 // The whole catalogue. Every chapter, the cart and the WhatsApp order read from here.
-// price: null means "not confirmed yet": the site then offers "Ask the price" on WhatsApp.
+// Prices, weights and ingredients are from Mama Coco's WhatsApp catalogue (3 December 2026).
+// price: null means "not in the catalogue": the site then offers "Ask the price" on WhatsApp.
+// made: the ingredient list printed on the catalogue picture.
+// sizes: other packs of the same snack. Leave out `pack` when there is no photo of that size.
 // pack: file in /public/img/packs (a `-sm` version sits next to it), w/h are its real pixels.
 // veg: the green mark is visible on the photographed pack.
 // bits: loose things floating near the pack. Only use what the label or the photo shows.
@@ -20,7 +23,8 @@ export const products = [
     big: ['Mini', 'Wheat'],
     category: 'cookies',
     weight: '150g',
-    price: 140,
+    price: 189,
+    made: 'Whole wheat powder, butter, palm jaggery, chocolate chips, milk, vanilla essence, baking soda',
     line: 'Little wheat cookies, sized for handfuls.',
     note: 'nobody counts the small ones',
     pack: { file: 'mini-wheat-cookies', w: 643, h: 758 },
@@ -34,7 +38,7 @@ export const products = [
     big: ['Home', 'style'],
     category: 'cookies',
     weight: '200g',
-    price: 180,
+    price: null,
     line: 'Big, stacked wheat cookies. Made with jaggery.',
     note: 'break one, hear it',
     pack: { file: 'homestyle-wheat-cookies', w: 1041, h: 682 },
@@ -64,7 +68,8 @@ export const products = [
     big: ['Mini', 'Oats'],
     category: 'cookies',
     weight: '150g',
-    price: 150,
+    price: 145,
+    made: 'Oats, cashew nuts, sunflower seeds, pumpkin seeds, coconut, palm jaggery, butter, white sesame',
     line: 'Bite-size oat cookies. One of them is usually smiling.',
     note: 'see? smiling.',
     pack: { file: 'mini-oats-cookies', w: 571, h: 645 },
@@ -79,7 +84,8 @@ export const products = [
     big: ['Oats', 'Cookies'],
     category: 'cookies',
     weight: '160g',
-    price: 160,
+    price: 155,
+    made: 'Oats, cashew nuts, sunflower seeds, pumpkin seeds, coconut, palm jaggery, butter, white sesame',
     line: 'Crunchy oat cookies, stacked high. Just like home.',
     note: 'crunch heard next door',
     pack: { file: 'oats-cookies', w: 811, h: 775 },
@@ -94,7 +100,8 @@ export const products = [
     big: ['Choco', 'Butter'],
     category: 'choco',
     weight: '150g',
-    price: 170,
+    price: 114,
+    made: 'Maida (refined wheat flour), butter, rice flour, castor sugar, milk, vanilla essence, salt, chocolate',
     line: 'Butter cookies that fell into the chocolate.',
     note: 'half butter, half trouble',
     pack: { file: 'choco-butter-cookies', w: 649, h: 732 },
@@ -107,8 +114,9 @@ export const products = [
     name: 'Choco Balls',
     big: ['Choco', 'Balls'],
     category: 'choco',
-    weight: '120g',
-    price: 190,
+    weight: '140g',
+    price: 154,
+    made: 'Roasted almonds, cashew nuts, pistachio, pumpkin seeds, watermelon seeds, sunflower seeds, fig, dates, ghee, dark chocolate',
     line: 'Small bites, big happiness.',
     note: 'seven. for now.',
     pack: { file: 'choco-balls', w: 767, h: 751 },
@@ -123,7 +131,8 @@ export const products = [
     big: ['Nutella', 'Oats Bar'],
     category: 'bars',
     weight: '45g',
-    price: 65,
+    price: 75,
+    made: 'Maida (refined wheat flour), butter, hazelnuts, Nutella spread, oats, brown sugar, chocolate chips, vanilla essence',
     line: 'Nutty. Oaty. Chocolatey.',
     note: 'hold it up like a trophy',
     pack: { file: 'nutella-hand', w: 674, h: 1209 },
@@ -138,7 +147,8 @@ export const products = [
     big: ['Classic', 'Granola'],
     category: 'bars',
     weight: '40g',
-    price: 60,
+    price: 70,
+    made: 'Makhana, pistachio, cashew nuts, roasted almonds, fig, dates, butter, ghee',
     line: 'Made with makhana, nuts and dried fruits.',
     note: 'fits every school bag',
     pack: { file: 'classic-granola-bar', w: 664, h: 1143 },
@@ -152,8 +162,10 @@ export const products = [
     name: 'Signature 7 Mix',
     big: ['Signature', 'Seven'],
     category: 'mixes',
-    weight: '250g',
-    price: 260,
+    weight: '800g',
+    price: 1000,
+    sizes: [{ id: 'signature-7-250', weight: '250g', price: 313, pack: { file: 'signature-7-small', w: 328, h: 388 }, shelf: 0.72 }],
+    made: 'Roasted almonds, cashew nuts, pumpkin seeds, watermelon seeds, sunflower seeds, raisins, dried rose petals',
     line: 'Seven ingredients. One signature mix.',
     note: 'count them. we did.',
     pack: { file: 'signature-7-large', w: 417, h: 764 },
@@ -168,7 +180,9 @@ export const products = [
     big: ['Protein', 'Mix'],
     category: 'mixes',
     weight: '500g',
-    price: 420,
+    price: 435,
+    sizes: [{ id: 'protein-mix-250', weight: '250g', price: 218 }],
+    made: 'Njavara rice, sooji wheat, horsegram, black sesame, almonds, cashew nuts, pumpkin seeds, watermelon seeds, sunflower seeds, coconut, palm jaggery, ghee',
     line: 'For everyday strength and wellness, says the jar.',
     note: 'first scoop of the day',
     pack: { file: 'protein-mix', w: 550, h: 811 },
@@ -178,5 +192,10 @@ export const products = [
   },
 ]
 
-export const byId = Object.fromEntries(products.map((p) => [p.id, p]))
+// Other sizes can be bought too, but they live inside their snack: no shelf or page of their own.
+const sizes = products.flatMap((p) => (p.sizes ?? []).map((s) => ({ ...p, ...s, sizes: undefined, of: p.id })))
+export const byId = Object.fromEntries([...products, ...sizes].map((p) => [p.id, p]))
+export const sizesOf = (p) => [p, ...(p.sizes ?? []).map((s) => byId[s.id])]
+/** Everything with a price and a photo of that very pack. */
+export const giftable = products.flatMap(sizesOf).filter((p) => p.price && (!p.of || p.pack !== byId[p.of].pack))
 export const categoryLabel = (id) => categories.find((c) => c.id === id)?.label ?? ''

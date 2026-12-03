@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { byId, products } from '../data/products'
+import { byId, giftable } from '../data/products'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { gsap, isCalm } from '../lib/motion'
@@ -11,7 +11,6 @@ import { Stepper } from '../ui/Buy'
 import { Icon } from '../ui/Icon'
 import './hamper.css'
 
-const giftable = products.filter((p) => p.price)
 const cheapest = Math.min(...giftable.map((p) => p.price))
 const budgets = [300, 500, 1000]
 const ROOM = 9 // packs drawn in the box before it switches to "+n more"

@@ -3,7 +3,7 @@ import { categories, products } from '../data/products'
 import { gsap, isCalm, settle, useScene } from '../lib/motion'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
-import { Buy, Price } from '../ui/Buy'
+import { Buy, Price, Weight } from '../ui/Buy'
 import './pantry.css'
 
 const shelfNote = {
@@ -62,7 +62,7 @@ export function Pantry({ openSnack }) {
                     </button>
                     <div className="spot-label">
                       <h3>{p.name}</h3>
-                      <p><Price product={p} /><span>{p.weight}</span></p>
+                      <p><Price product={p} /><Weight product={p} /></p>
                       <Buy product={p} label="Add" />
                     </div>
                   </li>

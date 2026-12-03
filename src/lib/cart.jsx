@@ -3,7 +3,7 @@ import { byId } from '../data/products'
 import { fly } from './fly'
 
 const CartContext = createContext(null)
-const KEY = 'mama-coco-box-v1'
+const KEY = 'mama-coco-box-v2' // raise it when sizes or ids change, so an old cart never turns into something else
 
 function restore() {
   try {

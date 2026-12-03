@@ -124,6 +124,7 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 .snack-big > span { display: block; font-size: calc(43svh / .675); }
 .snack-pack { position: absolute; inset: 12% 14% 7%; display: grid; place-items: center; }
 .snack-pack .pack { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 34px 24px rgb(28 11 6 / .34)); }
+.snack-pack.small .pack { width: min(72%, var(--real)); height: auto; max-height: 100%; align-self: end; } /* a small photo stays at its real size */
 .snack-stage .bit { position: absolute; filter: drop-shadow(0 12px 9px rgb(28 11 6 / .3)); }
 .snack-stage .b0 { width: clamp(90px, 13vw, 200px); left: 5%; bottom: 9%; }
 .snack-stage .b1 { width: clamp(70px, 9vw, 140px); right: 5%; top: 15%; }
@@ -141,6 +142,9 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 .snack-taste li { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.15; }
 .snack-taste .bit { width: 46px; height: 42px; object-fit: contain; filter: drop-shadow(0 4px 3px rgb(28 11 6 / .26)); transition: rotate .5s var(--out), scale .5s var(--out); }
 @media (hover: hover) { .snack-taste li:hover .bit { rotate: -16deg; scale: 1.18; } }
+.snack-made { max-width: 34em; line-height: 1.45; }
+.snack-made b { display: block; font: 800 1.15rem/1.1 var(--display); font-stretch: 78%; margin-bottom: 4px; }
+.snack-info .sizes { margin-top: 4px; }
 .snack-act { display: flex; flex-wrap: wrap; gap: 12px; }
 .buy.big .btn, .buy.big .stepper, .snack-act > .btn { min-height: 60px; font-size: 1.12rem; }
 .buy.big .stepper button { height: 60px; width: 60px; }
