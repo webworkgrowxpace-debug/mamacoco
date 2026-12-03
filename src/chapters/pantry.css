@@ -1,16 +1,16 @@
-.pantry { --ground: var(--honey); --ink: var(--cocoa); --hot: var(--clay); --hot-ink: var(--cocoa); padding-top: 14svh; overflow: hidden; }
+.pantry { --ground: var(--honey); --ink: var(--on-honey); --hot: var(--clay); --hot-ink: var(--on-clay); padding-top: 14svh; overflow: hidden; }
 .pantry-head { padding: 0 var(--edge); }
 .pantry-head h2 { font-size: calc(min(38svh, 20vw) / .675); margin-bottom: 4svh; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabs button { min-height: 52px; padding: 9px 22px 7px; border: 3px solid var(--ink); font: 800 1.08rem/1 var(--display); font-stretch: 84%; transition: background .2s, color .2s; }
 .tabs [aria-pressed='true'] { background: var(--ink); color: var(--ground); }
-@media (hover: hover) { .tabs [aria-pressed='false']:hover { background: var(--clay); } }
+@media (hover: hover) { .tabs [aria-pressed='false']:hover { background: var(--clay); color: var(--on-clay); } }
 
 .shelf { --u: min(19vw, 40svh); padding: 8svh var(--edge) 0; background: none; isolation: isolate; }
-.shelf.s-choco { --ground: var(--sage); background: var(--sage); }
-.shelf.s-bars { --ground: var(--cream); background: var(--cream); }
-.shelf.s-mixes { --ground: var(--clay); --btn-t: var(--cream); background: var(--clay); --hot: var(--honey); }
-.shelf-name { position: absolute; left: var(--edge); right: var(--edge); bottom: 190px; font-size: calc(var(--u) * 1.05 / .675); color: color-mix(in oklab, var(--ground) 74%, var(--cocoa)); z-index: -1; }
+.shelf.s-choco { --ground: var(--sage); --ink: var(--on-sage); background: var(--sage); color: var(--ink); }
+.shelf.s-bars { --ground: var(--cream); --ink: var(--cocoa); background: var(--cream); color: var(--ink); }
+.shelf.s-mixes { --ground: var(--clay); --ink: var(--on-clay); --btn-t: var(--btn-clay); background: var(--clay); color: var(--ink); --hot: var(--honey); }
+.shelf-name { position: absolute; left: var(--edge); right: var(--edge); bottom: 190px; font-size: calc(var(--u) * 1.05 / .675); color: color-mix(in oklab, var(--ground) 74%, var(--ink)); z-index: -1; }
 .shelf-note { position: absolute; right: var(--edge); top: 4svh; font-size: clamp(1.2rem, 1.7vw, 1.7rem); rotate: -2deg; }
 .shelf ul { display: flex; justify-content: space-between; align-items: flex-end; gap: clamp(8px, 1.4vw, 26px); position: relative; }
 /* The plank */
@@ -28,7 +28,7 @@
 .spot-label p { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .spot-label .btn, .spot-label .stepper { min-height: 46px; }
 .spot-label .stepper button { height: 46px; width: 44px; }
-.shelf.s-mixes .spot-label { --hot: var(--honey); }
+.shelf.s-mixes .spot-label { --hot: var(--honey); --hot-ink: var(--on-honey); }
 .shelf.s-cookies ul, .shelf.s-choco ul, .shelf.s-bars ul, .shelf.s-mixes ul { z-index: 1; }
 
 /* Uneven on purpose: no two shelves are packed the same way */

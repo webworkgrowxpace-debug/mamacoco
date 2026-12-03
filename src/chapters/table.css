@@ -7,11 +7,11 @@
 
 .turn { position: absolute; left: 58%; bottom: 1svh; width: min(96vw, 1800px); height: 34svh; translate: -50% 0; perspective: 1800px; perspective-origin: 50% 0; z-index: -1; }
 .turn-disc { position: absolute; left: 0; width: 100%; aspect-ratio: 1; top: 50%; translate: 0 -50%; }
-.turn::before { content: ''; position: absolute; inset: 6% 1% -9%; border-radius: 50%; background: #1c0b06; opacity: .4; filter: blur(26px); }
+.turn::before { content: ''; position: absolute; inset: 6% 1% -9%; border-radius: 50%; background: var(--night); opacity: .4; filter: blur(26px); }
 .turn-disc svg { width: 100%; height: 100%; }
 .turn .top { fill: var(--choc); }
-.turn .line { fill: none; stroke: var(--honey); stroke-width: 1.1; }
-.turn text { font: 900 23px/1 var(--display); font-stretch: 104%; fill: var(--honey); }
+.turn .line { fill: none; stroke: var(--glow); stroke-width: 1.1; }
+.turn text { font: 900 23px/1 var(--display); font-stretch: 104%; fill: var(--glow); }
 
 .ring { z-index: 1; position: absolute; left: 18vw; right: -2vw; bottom: 12svh; height: 68svh; cursor: grab; touch-action: pan-y; }
 .ring.dragging { cursor: grabbing; }
@@ -42,8 +42,8 @@
 .table-turn .round { background: var(--choc); }
 @media (hover: hover) { .table-turn .round:hover { background: var(--cream); } }
 .table-turn .hand { font-size: 1.2rem; background: var(--choc); padding: 6px 0 0; order: -1; white-space: nowrap; }
-.table-note { z-index: 2; left: 73%; top: 40%; rotate: 4deg; background: var(--honey); color: var(--cocoa); padding: 10px 16px 4px; animation: fade .5s .35s backwards; }
-.table[style*='#ffb21a'] .table-note { background: var(--cream); }
+.table-note { z-index: 2; left: 73%; top: 40%; rotate: 4deg; background: var(--honey); color: var(--on-honey); padding: 10px 16px 4px; animation: fade .5s .35s backwards; }
+.table[style*='(--honey)'] .table-note { background: var(--cream); color: var(--cocoa); }
 
 @media (max-width: 899px) {
   .table { height: 100svh; min-height: 660px; max-height: 920px; display: flex; flex-direction: column; padding: 84px 0 14px; }

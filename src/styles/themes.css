@@ -1,0 +1,69 @@
+/* Colour trials (beta). Each block only changes tokens from base.css, never layout.
+   A background and its text colour always change together: --sage with --on-sage, and so on. */
+
+/* Kasavu: the ivory and gold of her sari, words in deep green */
+html[data-theme='kasavu'] {
+  --cream: #fbf7ec; --cocoa: #17362b; --choc: #2a5242; --honey: #e7c266; --terra: #996a10; --clay: #d9a441; --brick: #9c3d12;
+  --sage: #efe4c8; --leaf: #1f6656; --maroon: #6d1a26; --gold: #c8962e; --ember: #2c6b52; --night: #0c2019;
+  --on-terra: #fbf7ec; --sage-title: #8f610a; --glow: #ecc75f; --seven-num: #8f2c3a; --wall: #8a5e0c; --error: #9c3310;
+}
+
+/* Vazhayila: lunch on a banana leaf, with turmeric */
+html[data-theme='vazhayila'] {
+  --cream: #f7f6df; --cocoa: #0f2a1b; --choc: #214a30; --honey: #b9d45a; --terra: #2f7d4b; --clay: #ffcb45; --brick: #a33213;
+  --sage: #1f5a3a; --leaf: #1f6656; --maroon: #14402a; --gold: #d9a520; --ember: #b0451a; --night: #07150d;
+  --on-sage: #f7f6df; --on-terra: #ffffff; --sage-title: #ffd24d; --glow: #ffd24d; --seven-num: #226340; --wall: #276b40; --error: #a33213;
+  --ring: #ffd24d; --btn-sage: var(--sage); --sun: #ffd24d;
+}
+
+/* Chembarathi: the hibiscus by the gate, words in wine */
+html[data-theme='chembarathi'] {
+  --cream: #fff1ec; --cocoa: #3a0715; --choc: #5e1126; --honey: #ff9478; --terra: #d11f3e; --clay: #fbcfae; --brick: #b3122c;
+  --sage: #f7b3b9; --leaf: #1f6656; --maroon: #7a0f2a; --gold: #d99a2b; --ember: #b8273f; --night: #1f0410;
+  --on-terra: #fff1ec; --sage-title: #b80f2d; --glow: #ffc845; --seven-num: #a51b3b; --wall: #b81733; --error: #b3122c;
+  --sun: #ffc845;
+}
+
+/* Kaayal: morning on the backwaters, words in navy */
+html[data-theme='kaayal'] {
+  --cream: #f3f8f5; --cocoa: #0b2a3f; --choc: #16445c; --honey: #f6d58a; --terra: #1d6f8c; --clay: #ffa06a; --brick: #b03a18;
+  --sage: #8fc4d6; --leaf: #1d6f8c; --maroon: #123f5a; --gold: #d9a132; --ember: #bb421b; --night: #061622;
+  --on-terra: #f3f8f5; --sage-title: #9c2c0e; --glow: #ffc24a; --seven-num: #1d5c7c; --wall: #185f78; --error: #b03a18;
+  --sun: #ffc24a;
+}
+
+/* Raathri: the midnight raid. Dark rooms, light words; the paper things stay light */
+html[data-theme='raathri'] {
+  --cream: #f5e6cc; --cocoa: #0e0809; --choc: #2d1811; --honey: #3d2614; --terra: #120b0d; --clay: #4d2018; --brick: #a33213;
+  --sage: #2c2026; --leaf: #1f6656; --maroon: #3d0f16; --gold: #c8962e; --ember: #6e2610; --night: #050304;
+  --on-sage: #ffd9a0; --on-honey: #ffc766; --on-clay: #ffd9b8; --on-terra: #f5e6cc; --terra-type: #ff7d48; --sage-title: #ff8a5c;
+  --glow: #ffb21a; --seven-num: #64202a; --wall: #22141a; --error: #a33213;
+  --ring: #ffb21a; --btn-sage: var(--sage); --btn-honey: var(--honey); --btn-clay: var(--clay); --sun: #ffb21a;
+}
+
+/* The picker itself keeps one look in every theme, so it never hides or competes. */
+.tray { position: fixed; z-index: 70; right: 0; top: 50%; translate: 0 -50%; color: #1d1a18; font: 600 1rem/1.2 var(--sans); }
+.tray-tab { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px 8px; background: #fff; box-shadow: 0 0 0 2px #1d1a18; writing-mode: vertical-rl; margin-left: auto; }
+.tray-list { border: 0; width: 264px; background: #fff; box-shadow: 0 0 0 2px #1d1a18, 0 20px 40px -14px rgb(0 0 0 / .5); margin: 0 14px 10px 0; padding: 8px; display: grid; gap: 2px; }
+.tray-list legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tray label { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 12px; padding: 9px 10px 8px; min-height: 56px; cursor: pointer; font-weight: 600; }
+.tray input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; cursor: pointer; }
+.tray small { display: block; font-size: .9rem; font-weight: 450; }
+.tray label:has(:checked) { background: #1d1a18; color: #fff; }
+.tray label:has(:focus-visible) { outline: 3px solid #2f6fe0; outline-offset: -1px; }
+.tray-tab:focus-visible { outline: 3px solid #2f6fe0; outline-offset: 3px; }
+.dots { display: grid; grid-template-columns: 16px 16px; box-shadow: 0 0 0 1.5px currentColor; }
+.dots b { height: 16px; }
+@media (hover: hover) { .tray label:not(:has(:checked)):hover { background: #efebe6; } }
+/* Phones: all six along the bottom, so the page stays visible while you try each one. */
+@media (max-width: 899px) {
+  .tray { right: auto; left: 0; } /* the plus buttons live on the right */
+  .tray.open { inset: auto 0 0; translate: none; display: flex; flex-direction: column-reverse; }
+  .tray-list { width: auto; min-width: 0; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 6px max(6px, env(safe-area-inset-bottom)); }
+  .tray label { grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 8px 2px 5px; font-size: .92rem; text-align: center; }
+  .tray small { display: none; }
+  .dots { grid-template-columns: repeat(4, 14px); }
+  .dots b { height: 14px; }
+  .tray.open .tray-tab { writing-mode: horizontal-tb; align-self: flex-end; }
+  .tray:not(.open) .tray-tab { padding: 10px 7px 8px; font-size: .9rem; min-width: 44px; justify-content: center; }
+}

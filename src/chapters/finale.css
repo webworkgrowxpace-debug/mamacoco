@@ -1,6 +1,6 @@
-.finale { --ground: var(--terra); --ink: var(--cocoa); overflow: hidden; }
+.finale { --ground: var(--terra); --ink: var(--on-terra); overflow: hidden; }
 .last { position: relative; padding: 12svh var(--edge) 0; }
-.last-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.2svh; color: var(--cream); padding-left: 0; }
+.last-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.2svh; color: var(--terra-type); padding-left: 0; }
 .last-words > span { display: block; }
 .l1 { font-size: calc(min(34svh, 22vw) / .675); padding-left: calc(clamp(56px, 5.6vw, 84px) + 18px); }
 .l2 { font-size: calc(min(44svh, 28vw) / .675); padding-bottom: 4svh; }
@@ -16,9 +16,9 @@
 .foot address span { display: block; }
 .foot li a, .foot-end a { display: inline-block; padding: 5px 0; text-underline-offset: 4px; }
 .foot-end { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 30px; border-top: 1px dashed rgb(255 243 221 / .4); padding-top: 18px; align-items: baseline; }
-.foot-end [lang] { color: var(--honey); font-size: 1.1rem; }
-.foot :focus-visible { outline-color: var(--honey); }
-@media (hover: hover) { .foot a:not(.btn):hover { color: var(--honey); } }
+.foot-end [lang] { color: var(--glow); font-size: 1.1rem; }
+.foot :focus-visible { outline-color: var(--glow); }
+@media (hover: hover) { .foot a:not(.btn):hover { color: var(--glow); } }
 
 @media (max-width: 899px) {
   .last { padding-top: 104px; }
