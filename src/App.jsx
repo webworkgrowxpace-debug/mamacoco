@@ -3,7 +3,6 @@ import { CartProvider } from './lib/cart'
 import { useSnackRoute } from './lib/route'
 import { Strip } from './ui/Strip'
 import { CartDrawer } from './ui/CartDrawer'
-import { ThemeTray } from './ui/ThemeTray'
 import { Snack } from './ui/Snack'
 import { Opening } from './chapters/Opening'
 import { Ingredients } from './chapters/Ingredients'
@@ -53,7 +52,6 @@ export function App() {
       {shown >= ALL && <Finale />}
       <Snack {...snack} />
       <CartDrawer />
-      <ThemeTray />
     </CartProvider>
   )
 }

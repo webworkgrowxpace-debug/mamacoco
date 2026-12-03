@@ -1,8 +1,8 @@
-.opening { --ground: var(--sage); --ink: var(--on-sage); height: 100svh; }
+.opening { --ground: var(--sage); height: 100svh; }
 .opening.live { height: 340svh; }
 .stage { --mama: 33svh; --coco: 39svh; --top: 76px; position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--sage); }
 
-.word { position: absolute; left: var(--edge); right: var(--edge); color: var(--on-sage); }
+.word { position: absolute; left: var(--edge); right: var(--edge); color: var(--cocoa); }
 .w-mama { display: flex; gap: .02em; }
 .w-mama > div { flex: 1; min-width: 0; }
 .w-mama { top: var(--top); left: calc(var(--edge) + clamp(56px, 5.6vw, 84px) + 18px); font-size: calc(var(--mama) / .675); }
@@ -11,7 +11,7 @@
 .solo-c { flex: 1; }
 
 /* The last O is a window. It matches the dough letters around it. */
-.o-slot { --rx: 44%; --ry: 33%; border: solid var(--ring); border-width: .118em .2em; border-radius: var(--rx) / var(--ry); background: var(--cream); overflow: hidden; }
+.o-slot { --rx: 44%; --ry: 33%; border: solid var(--cocoa); border-width: .118em .2em; border-radius: var(--rx) / var(--ry); background: var(--cream); overflow: hidden; }
 .o-slot { flex: none; width: .78em; height: 100%; display: grid; justify-items: center; }
 .o-slot .mama { width: 80%; max-width: none; margin-top: 10%; }
 .opening.live .o-slot { visibility: hidden; }
@@ -30,20 +30,20 @@
 .jar { width: min(22vw, 36svh); left: 11%; top: 40svh; rotate: -7deg; }
 .hand-bar { width: min(30vw, 47svh); left: 41.5%; top: 25svh; }
 
-.promise { --btn-t: var(--btn-sage); position: absolute; inset: auto var(--edge) 2.6svh; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 4px 34vw; z-index: 3; }
+.promise { --ground: var(--cream); position: absolute; inset: auto var(--edge) 2.6svh; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 4px 34vw; z-index: 3; }
 .promise h1 { font-size: clamp(1.6rem, 2.55vw, 2.9rem); line-height: .98; font-stretch: 74%; max-width: 12em; }
 .promise p { font-size: clamp(1.02rem, 1.2vw, 1.25rem); line-height: 1.35; font-weight: 550; max-width: 25em; }
 .promise .btn { grid-column: 2; grid-row: 1; justify-self: end; }
 .promise p { grid-column: 1; }
 
 /* Chapter 1, seen through the O */
-.portal { display: none; position: absolute; inset: 0; z-index: 5; background: var(--ring); }
-.room { --ground: var(--cream); --ink: var(--cocoa); position: absolute; inset: 0; background: var(--cream); overflow: hidden; }
+.portal { display: none; position: absolute; inset: 0; z-index: 5; background: var(--cocoa); }
+.room { position: absolute; inset: 0; background: var(--cream); overflow: hidden; }
 .opening.live .portal { display: block; }
 .brand { position: absolute; left: 0; top: 0; width: 100vw; height: 100svh; color: var(--cocoa); font-size: 1.0625rem; padding: 13svh 46vw 7svh calc(var(--edge) + 7vw); display: flex; flex-direction: column; justify-content: space-between; gap: 3svh; }
 /* Kasavu: the gold border of her sari */
 .brand::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.6svh; background: linear-gradient(var(--gold) 0 16%, transparent 16% 26%, var(--gold) 26% 82%, transparent 82% 90%, var(--gold) 90%); }
-.amma { position: absolute; left: 3vw; top: 3svh; font: 800 min(31vw, 60svh)/1.2 var(--sans); color: var(--glow); white-space: nowrap; transform-origin: 70% 50%; }
+.amma { position: absolute; left: 3vw; top: 3svh; font: 800 min(31vw, 60svh)/1.2 var(--sans); color: var(--honey); white-space: nowrap; transform-origin: 70% 50%; }
 .brand h2 { position: relative; font-size: min(9.4vw, 18.5svh); line-height: .86; font-stretch: 58%; text-transform: uppercase; text-wrap: nowrap; }
 .about { position: relative; display: grid; gap: 14px; max-width: min(27em, 40vw); font-size: clamp(1.06rem, 1.35vw, 1.4rem); line-height: 1.42; font-weight: 500; }
 .about .hand { font-size: 1.12em; }

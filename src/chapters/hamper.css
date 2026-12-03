@@ -1,7 +1,7 @@
-.hamper { --ground: var(--sage); --ink: var(--on-sage); padding: 13svh var(--edge) 10svh; overflow: clip; }
-.hamper h2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2svh; color: var(--sage-title); padding-left: calc(clamp(56px, 5.6vw, 84px) + 18px); }
+.hamper { --ground: var(--sage); --ink: var(--cocoa); padding: 13svh var(--edge) 10svh; overflow: clip; }
+.hamper h2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2svh; color: var(--maroon); padding-left: calc(clamp(56px, 5.6vw, 84px) + 18px); }
 .hamper h2 > span { display: block; font-size: calc(min(17svh, 11vw) / .675); }
-.hamper h2 > span:last-child { color: var(--on-sage); }
+.hamper h2 > span:last-child { color: var(--cocoa); }
 .hamper-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 90px); align-items: start; margin-top: 6svh; }
 
 .gift { position: sticky; top: 14svh; padding-inline: 6%; }
@@ -21,13 +21,13 @@
 .gift-front::before { content: ''; position: absolute; inset: 0; background: var(--choc); opacity: .3; -webkit-mask: url(/img/pattern.svg) 0 0 / 150px; mask: url(/img/pattern.svg) 0 0 / 150px; }
 .gift-front::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 17%; translate: -50% 0; background: var(--cocoa); }
 .gift-mark { position: relative; z-index: 1; width: calc(var(--box) * .82); aspect-ratio: 617 / 165; background: var(--cream); rotate: -90deg; -webkit-mask: url(/img/brand/wordmark.webp) center / contain no-repeat; mask: url(/img/brand/wordmark.webp) center / contain no-repeat; }
-.gift-tag { position: absolute; z-index: 4; right: 3%; bottom: calc(var(--box) * -.12); width: min(36%, 260px); min-height: calc(var(--box) * .74); background: var(--cream); color: var(--cocoa); rotate: 5deg; padding: 16px 18px 12px 40px; display: grid; align-content: center; gap: 4px; pointer-events: none; font-size: clamp(1.1rem, 1.4vw, 1.4rem); line-height: 1.16; clip-path: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 72%, 0 28%); overflow-wrap: anywhere; }
+.gift-tag { position: absolute; z-index: 4; right: 3%; bottom: calc(var(--box) * -.12); width: min(36%, 260px); min-height: calc(var(--box) * .74); background: var(--cream); rotate: 5deg; padding: 16px 18px 12px 40px; display: grid; align-content: center; gap: 4px; pointer-events: none; font-size: clamp(1.1rem, 1.4vw, 1.4rem); line-height: 1.16; clip-path: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 72%, 0 28%); overflow-wrap: anywhere; }
 .gift-tag::before { content: ''; position: absolute; left: 16px; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: #c9783e; translate: 0 -50%; }
 .gift-tag span:first-child { font-size: 1.16em; border-bottom: 2px dotted rgb(42 18 10 / .5); }
-.gift-more { position: absolute; left: 3%; bottom: calc(var(--box) * .12); z-index: 4; background: var(--honey); color: var(--on-honey); padding: 9px 14px 6px; font: 800 1.05rem/1 var(--display); font-stretch: 82%; }
+.gift-more { position: absolute; left: 3%; bottom: calc(var(--box) * .12); z-index: 4; background: var(--honey); padding: 9px 14px 6px; font: 800 1.05rem/1 var(--display); font-stretch: 82%; }
 .gift-hint { font-size: 1.35rem; margin-top: 26px; text-align: center; }
 
-.picker { --ground: var(--cream); --ink: var(--cocoa); background: var(--cream); color: var(--cocoa); padding: clamp(16px, 2vw, 30px); }
+.picker { --ground: var(--cream); background: var(--cream); padding: clamp(16px, 2vw, 30px); }
 .picks li { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; min-height: 74px; border-bottom: 2px dashed rgb(42 18 10 / .26); padding: 6px 0; }
 .pick-thumb { height: 60px; display: grid; place-items: center; transition: rotate .4s var(--out), scale .4s var(--out); }
 .pick-thumb .pack { width: 58px; height: 60px; object-fit: contain; }

@@ -31,8 +31,7 @@ export function Day({ openSnack }) {
       const p = gsap.utils.clamp(0, N - 1, at)
       const i = Math.min(N - 2, Math.floor(p))
       const t = gsap.utils.clamp(0, 1, (p - i - 0.3) / 0.4)
-      // Mixed in CSS, not here, so the light follows whatever theme is on.
-      root.style.setProperty('--ground', `color-mix(in srgb, ${day[i].ground}, ${day[i + 1].ground} ${(t * 100).toFixed(1)}%)`)
+      root.style.setProperty('--ground', gsap.utils.interpolate(day[i].ground, day[i + 1].ground, t))
       root.style.setProperty('--ink', t < 0.5 ? day[i].ink : day[i + 1].ink)
       root.style.setProperty('--p', (p / (N - 1)).toFixed(4))
       stops.forEach((b, n) => (n === Math.round(p) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')))

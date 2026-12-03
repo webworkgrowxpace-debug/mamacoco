@@ -19,25 +19,6 @@
   --leaf: #1f6656;
   --maroon: #7e1f18;
   --gold: #c8962e;
-  --ember: #c2451d;
-  --night: #1c0b06;
-
-  /* Every background has its own text colour, so a theme can turn one dark without losing the words. */
-  --on-sage: var(--cocoa);
-  --on-honey: var(--cocoa);
-  --on-clay: var(--cocoa);
-  --on-terra: var(--cocoa);
-  --terra-type: var(--cream); /* the big type on terracotta */
-  --ring: var(--on-sage); /* the last O, the window into the room */
-  --sage-title: var(--maroon);
-  --glow: var(--honey); /* accent text and lines on dark surfaces */
-  --seven-num: #ad3522;
-  --wall: #bd4520;
-  --error: #a33213;
-  /* Text on a solid button, where the button is the colour of that section's words. */
-  --btn-sage: var(--cream);
-  --btn-honey: var(--cream);
-  --btn-clay: var(--cream);
 
   --display: Anybody, 'Arial Narrow', sans-serif;
   --sans: Anek, system-ui, sans-serif;
@@ -50,7 +31,7 @@
   --ground: var(--cream);
   --ink: var(--cocoa);
   --hot: var(--honey);
-  --hot-ink: var(--on-honey);
+  --hot-ink: var(--cocoa);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -68,7 +49,7 @@ button { background: none; border: 0; cursor: pointer; touch-action: manipulatio
 a { color: inherit; }
 address { font-style: normal; }
 h1, h2, h3 { font-family: var(--display); font-weight: 900; text-wrap: balance; }
-::selection { background: var(--honey); color: var(--on-honey); }
+::selection { background: var(--honey); color: var(--cocoa); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

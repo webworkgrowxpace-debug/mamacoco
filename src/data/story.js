@@ -25,11 +25,11 @@ export const calendar = [
 
 // Morning to midnight. Vertical scroll moves the clock, the light and the snacks.
 export const day = [
-  { at: 7 * 60, product: 'protein-mix', bits: ['almond-b', 'pumpkin-b'], say: ['Up', 'early'], tell: 'The first spoon of the day is the quiet one.', ground: 'var(--cream)', ink: 'var(--cocoa)' },
-  { at: 11 * 60, product: 'nutella-oats-bar', bits: ['hazel-c', 'oat-d'], say: ['Hold', 'on'], tell: 'Lunch is an hour away. This is how you get there.', ground: 'var(--honey)', ink: 'var(--on-honey)' },
-  { at: 16 * 60, product: 'homestyle-wheat-cookies', bits: ['cookie-broken', 'wheat'], say: ['Chai', 'time'], tell: 'Four o’clock. The kettle is on and the lid comes off.', ground: 'var(--ember)', ink: 'var(--cream)' },
-  { at: 20 * 60 + 30, product: 'choco-balls', bits: ['choc-chunk', 'splash'], say: ['Just', 'one'], tell: 'After dinner, everyone takes one. Then everyone lies.', ground: 'var(--maroon)', ink: 'var(--cream)' },
-  { at: 23 * 60 + 45, product: 'choco-butter-cookies', bits: ['choco-butter-pile', 'splash'], say: ['Lights', 'off'], tell: 'The kitchen is dark. The jar is not where it was.', ground: 'var(--night)', ink: 'var(--glow)' },
+  { at: 7 * 60, product: 'protein-mix', bits: ['almond-b', 'pumpkin-b'], say: ['Up', 'early'], tell: 'The first spoon of the day is the quiet one.', ground: '#fff3dd', ink: '#2a120a' },
+  { at: 11 * 60, product: 'nutella-oats-bar', bits: ['hazel-c', 'oat-d'], say: ['Hold', 'on'], tell: 'Lunch is an hour away. This is how you get there.', ground: '#ffb21a', ink: '#2a120a' },
+  { at: 16 * 60, product: 'homestyle-wheat-cookies', bits: ['cookie-broken', 'wheat'], say: ['Chai', 'time'], tell: 'Four o’clock. The kettle is on and the lid comes off.', ground: '#c2451d', ink: '#fff3dd' },
+  { at: 20 * 60 + 30, product: 'choco-balls', bits: ['choc-chunk', 'splash'], say: ['Just', 'one'], tell: 'After dinner, everyone takes one. Then everyone lies.', ground: '#7e1f18', ink: '#fff3dd' },
+  { at: 23 * 60 + 45, product: 'choco-butter-cookies', bits: ['choco-butter-pile', 'splash'], say: ['Lights', 'off'], tell: 'The kitchen is dark. The jar is not where it was.', ground: '#1c0b06', ink: '#ffb21a' },
 ]
 
 export const seven = [
