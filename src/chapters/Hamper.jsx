@@ -4,6 +4,7 @@ import { site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { gsap, isCalm } from '../lib/motion'
 import { rupees } from '../lib/order'
+import { packFor } from '../lib/pack'
 import { Fit } from '../ui/Fit'
 import { Mama, Pack } from '../ui/Pack'
 import { Stepper } from '../ui/Buy'
@@ -11,17 +12,19 @@ import { Icon } from '../ui/Icon'
 import './hamper.css'
 
 const giftable = products.filter((p) => p.price)
+const cheapest = Math.min(...giftable.map((p) => p.price))
+const budgets = [300, 500, 1000]
 const ROOM = 9 // packs drawn in the box before it switches to "+n more"
 const TILT = [-6, 4, -2, 7, -5, 3, -4, 6, -1]
 
 /** Chapter 6: a box you fill yourself. Everything picked drops in and stays visible. */
 export function Hamper() {
   const { addHamper } = useCart()
-  const [packs, setPacks] = useState([]) // [{ id, key }] in the order they were dropped in
+  const [packs, setPacks] = useState([]) // [{ id, key, mama }] in the order they were dropped in
   const [gift, setGift] = useState({ to: '', message: '' })
   const well = useRef(null)
   const serial = useRef(0)
-  const dropped = useRef(null)
+  const dropped = useRef([])
 
   const qtyOf = (id) => packs.filter((p) => p.id === id).length
   const total = packs.reduce((n, p) => n + byId[p.id].price, 0)
@@ -30,8 +33,17 @@ export function Hamper() {
   const drop = (id) => {
     if (qtyOf(id) >= 20) return
     const key = ++serial.current
-    dropped.current = key
+    dropped.current = [key]
     setPacks((s) => [...s, { id, key }])
+  }
+
+  // Mama fills the rest up to a budget. What you picked yourself stays, her own last try goes back.
+  const mine = packs.filter((p) => !p.mama)
+  const spent = mine.reduce((n, p) => n + byId[p.id].price, 0)
+  const letMama = (budget) => {
+    const fresh = packFor(budget, giftable, mine.map((p) => p.id), packs.filter((p) => p.mama).map((p) => p.id)).map((id) => ({ id, key: ++serial.current, mama: true }))
+    dropped.current = fresh.map((p) => p.key)
+    setPacks([...mine, ...fresh])
   }
   const takeOut = (id, key) => setPacks((s) => {
     const at = key ? s.findIndex((p) => p.key === key) : s.findLastIndex((p) => p.id === id)
@@ -39,10 +51,11 @@ export function Hamper() {
   })
 
   useEffect(() => {
-    const el = well.current.querySelector(`[data-key="${dropped.current}"] .pack`)
-    dropped.current = null
-    if (!el || isCalm()) return
-    gsap.fromTo(el, { y: -460, rotation: 22 }, { y: 0, rotation: 0, duration: 0.62, ease: 'bounce.out', clearProps: 'transform' })
+    const els = dropped.current.map((key) => well.current.querySelector(`[data-key="${key}"] .pack`)).filter(Boolean)
+    dropped.current = []
+    if (!els.length || isCalm()) return
+    gsap.fromTo(els, { y: -460, rotation: (i) => (i % 2 ? -22 : 22), autoAlpha: 0 }, { y: 0, rotation: 0, duration: 0.62, ease: 'bounce.out', stagger: 0.09, clearProps: 'transform' })
+    gsap.to(els, { autoAlpha: 1, duration: 0.08, stagger: 0.09, clearProps: 'opacity,visibility' })
   }, [packs])
 
   const send = () => {
@@ -67,7 +80,8 @@ export function Hamper() {
             <div className="gift-well" ref={well}>
               {visible.map((p, i) => {
                 const pr = byId[p.id]
-                const left = visible.length > 1 ? 13 + (i / (visible.length - 1)) * 74 : 50
+                const gap = Math.min(27, 74 / (visible.length - 1 || 1)) // a few packs huddle in the middle
+                const left = 50 + (i - (visible.length - 1) / 2) * gap
                 return (
                   <button
                     type="button"
@@ -76,7 +90,7 @@ export function Hamper() {
                     data-key={p.key}
                     aria-label={`Take one ${pr.name} out`}
                     onClick={() => takeOut(p.id, p.key)}
-                    style={{ left: `${left}%`, rotate: `${TILT[p.key % TILT.length]}deg`, '--h': pr.shelf }}
+                    style={{ '--x': `${left}%`, rotate: `${TILT[p.key % TILT.length]}deg`, '--h': pr.shelf, '--half': ((pr.shelf * pr.pack.w) / pr.pack.h / 2).toFixed(3) }}
                   >
                     <Pack product={pr} sizes="220px" alt="" />
                   </button>
@@ -91,10 +105,19 @@ export function Hamper() {
             </p>
             {packs.length > ROOM && <p className="gift-more">+{packs.length - ROOM} more inside</p>}
           </div>
-          <p className="gift-hint hand">{packs.length ? 'tap a pack to take it back out' : `empty ${site.box}. she’s waiting.`}</p>
+          <p className="gift-hint hand">{packs.length ? <><b>{rupees(total)}</b> tap a pack to take it back out</> : `empty ${site.box}. she’s waiting.`}</p>
         </div>
 
         <div className="picker">
+          <div className="mama-packs">
+            <h3 id="mama-packs">Can’t choose? Let Mama pack it.</h3>
+            <div role="group" aria-labelledby="mama-packs">
+              {budgets.map((b) => (
+                <button type="button" className="btn" key={b} disabled={spent + cheapest > b} onClick={() => letMama(b)}><span>Up to <b>{rupees(b)}</b></span></button>
+              ))}
+            </div>
+            <p className="hand" aria-hidden="true">{packs.some((p) => p.mama) ? 'press again, she’ll change her mind' : 'or pick them yourself, below'}</p>
+          </div>
           <ul className="picks">
             {giftable.map((p) => {
               const qty = qtyOf(p.id)

@@ -10,6 +10,14 @@
 .lb1 { right: 6%; top: 10%; width: 8vw !important; }
 .lb2 { right: 16%; bottom: 9%; }
 
+/* The slab she sits on is the last button of the page */
+.last-go { position: relative; width: 100%; display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(16px, 2.6vh, 28px) var(--edge) clamp(12px, 2.2vh, 24px); background: linear-gradient(var(--cream), var(--cream)) bottom / 100% 0 no-repeat, var(--honey); color: var(--cocoa); font: 900 clamp(2rem, 5.4vw, 4.8rem)/1 var(--display); font-stretch: 62%; text-align: left; transition: background-size .45s var(--out), font-stretch .45s var(--out); }
+.last-go b { margin-left: auto; font-weight: inherit; white-space: nowrap; }
+.last-go .icon { margin-left: auto; width: .9em; height: .9em; flex: none; transition: transform .45s var(--out); }
+.last-go b + .icon { margin-left: 0; }
+.last-go:focus-visible { outline-offset: -9px; }
+@media (hover: hover) { .last-go:hover { background-size: 100% 100%, auto; font-stretch: 74%; } .last-go:hover .icon { transform: translateX(10px); } }
+
 .foot { --ground: var(--cocoa); --ink: var(--cream); background: var(--cocoa); color: var(--cream); position: relative; padding: 7svh var(--edge) 28px; display: grid; grid-template-columns: 1.3fr 1.2fr 1fr auto; gap: 36px clamp(24px, 4vw, 70px); align-items: start; }
 .foot::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(var(--gold) 0 16%, transparent 16% 30%, var(--gold) 30% 100%); }
 .foot-mark { width: min(100%, 300px); aspect-ratio: 617 / 165; background: var(--cream); -webkit-mask: url(/img/brand/wordmark.webp) 0 50% / contain no-repeat; mask: url(/img/brand/wordmark.webp) 0 50% / contain no-repeat; }

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { categories, products } from '../data/products'
 import { gsap, isCalm, settle, useScene } from '../lib/motion'
 import { Fit } from '../ui/Fit'
-import { Pack } from '../ui/Pack'
+import { Bit, Pack } from '../ui/Pack'
 import { Buy, Price } from '../ui/Buy'
 import './pantry.css'
 
@@ -67,6 +67,8 @@ export function Pantry({ openSnack }) {
                     </div>
                   </li>
                 ))}
+                {/* Two to a shelf on phones, so an odd one leaves a gap. Nobody saw anything. */}
+                {items.length % 2 === 1 && <li className="gone" aria-hidden="true"><p className="hand">there was one here</p><Bit img="cookie-broken" w={444} h={198} /></li>}
               </ul>
             </section>
           )

@@ -57,14 +57,20 @@
 .strip :focus-visible { outline-color: var(--honey); outline-offset: -5px; }
 
 .corner { box-shadow: 0 0 0 3px var(--cocoa); position: fixed; z-index: 55; right: var(--edge); top: 14px; display: flex; }
-.corner > * { height: 48px; display: inline-flex; align-items: center; gap: 10px; padding: 2px 18px 0; font: 800 1rem/1 var(--display); font-stretch: 88%; text-decoration: none; transition: background .2s, color .2s; }
+.corner > :is(a, button) { height: 48px; display: inline-flex; align-items: center; gap: 10px; padding: 2px 18px 0; font: 800 1rem/1 var(--display); font-stretch: 88%; text-decoration: none; transition: background .2s, color .2s; }
 .corner-shop { background: var(--cream); color: var(--cocoa); }
 .corner-box { background: var(--cocoa); color: var(--cream); }
-.corner-box b { min-width: 26px; height: 26px; padding: 1px 6px 0; display: grid; place-items: center; border-radius: var(--squircle); background: var(--honey); color: var(--cocoa); font-size: .95rem; }
-.corner-box b.bump { animation: bump .6s var(--out); }
+.corner-box b, .tally { min-width: 26px; height: 26px; padding: 1px 6px 0; display: grid; place-items: center; border-radius: var(--squircle); background: var(--honey); color: var(--cocoa); font-size: .95rem; }
+.bump { animation: bump .6s var(--out); }
 @keyframes bump { 0% { transform: translateY(-34px) scale(1.7) rotate(-20deg); } 45% { transform: translateY(0) scale(1.35, .8); } 100% { transform: none; } }
 @media (hover: hover) { .corner-shop:hover, .corner-box:hover { background: var(--honey); color: var(--cocoa); } .corner-box:hover b { background: var(--cocoa); color: var(--cream); } }
 .corner :focus-visible { outline-color: var(--terra); }
+
+/* The packing slip: what just landed and the running total */
+.slip { position: absolute; z-index: -1; right: 0; top: 100%; width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 15px 16px 11px; background: var(--cream); color: var(--cocoa); box-shadow: 0 0 0 3px var(--cocoa); font: 650 1rem/1.15 var(--sans); pointer-events: none; transform: translateY(calc(-100% - 6px)); visibility: hidden; transition: transform .32s cubic-bezier(.7, 0, .84, 0), visibility 0s .32s; }
+.slip.show { transform: none; visibility: visible; transition: transform .5s var(--out); }
+.slip b { font: 900 1.25rem/1 var(--display); font-stretch: 80%; }
+.flyer { position: fixed; z-index: 54; max-width: none; object-fit: contain; pointer-events: none; will-change: transform; filter: drop-shadow(0 16px 14px rgb(28 11 6 / .34)); }
 
 /* Sheets */
 .sheet { position: fixed; border: 0; max-width: none; max-height: none; background: transparent; color: var(--cocoa); overscroll-behavior: contain; }
@@ -113,7 +119,7 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 .snack[open] .snack-grid { animation: lift .6s var(--out); }
 @keyframes lift { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 .snack-grid { min-height: 100%; display: grid; grid-template-columns: 1.35fr 1fr; background: var(--ground); color: var(--ink); }
-.snack-stage { position: relative; overflow: hidden; min-height: 100dvh; perspective: 1100px; touch-action: pan-y; }
+.snack-stage { position: sticky; top: 0; align-self: start; overflow: hidden; height: 100dvh; perspective: 1100px; touch-action: pan-y; }
 .snack-big { position: absolute; inset: 5% 4% auto 4%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.2svh; opacity: .17; }
 .snack-big > span { display: block; font-size: calc(43svh / .675); }
 .snack-pack { position: absolute; inset: 12% 14% 7%; display: grid; place-items: center; }
@@ -122,7 +128,7 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 .snack-stage .b0 { width: clamp(90px, 13vw, 200px); left: 5%; bottom: 9%; }
 .snack-stage .b1 { width: clamp(70px, 9vw, 140px); right: 5%; top: 15%; }
 .snack-stage .b2 { width: clamp(60px, 7vw, 110px); right: 9%; bottom: 12%; }
-.snack-note { left: 5%; top: 12%; }
+.snack-note { left: 4%; top: 4.5%; }
 .snack-info { background: var(--cream); --ground: var(--cream); --ink: var(--cocoa); color: var(--cocoa); padding: 34px clamp(22px, 3.4vw, 56px) 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .snack-close { align-self: flex-end; }
 .snack-info h2 { font-size: clamp(2.6rem, 4.6vw, 4.9rem); line-height: .9; font-stretch: 62%; margin-top: auto; }
@@ -130,29 +136,42 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 .snack-info dl { width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-block: 3px solid; padding: 14px 0 12px; gap: 12px; }
 .snack-info dt { font-size: .95rem; }
 .snack-info dd { font: 900 1.5rem/1.1 var(--display); font-stretch: 76%; }
+.snack-taste h3 { font-size: 1.15rem; line-height: 1.1; font-stretch: 78%; margin-bottom: 10px; }
+.snack-taste ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.snack-taste li { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 1.15; }
+.snack-taste .bit { width: 46px; height: 42px; object-fit: contain; filter: drop-shadow(0 4px 3px rgb(28 11 6 / .26)); transition: rotate .5s var(--out), scale .5s var(--out); }
+@media (hover: hover) { .snack-taste li:hover .bit { rotate: -16deg; scale: 1.18; } }
 .snack-act { display: flex; flex-wrap: wrap; gap: 12px; }
 .buy.big .btn, .buy.big .stepper, .snack-act > .btn { min-height: 60px; font-size: 1.12rem; }
 .buy.big .stepper button { height: 60px; width: 60px; }
 .snack-turn { width: 100%; margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; gap: 20px; }
 .snack-turn button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 650; text-align: left; line-height: 1.15; }
 .snack-turn button:last-child { text-align: right; }
-@media (hover: hover) { .snack-turn button:hover { color: var(--brick); } .fine a:hover { color: var(--brick); } }
+.snack-turn .icon { flex: none; }
+.snack-turn .pack { width: 46px; height: 52px; object-fit: contain; flex: none; transition: rotate .4s var(--out), scale .4s var(--out); }
+@media (hover: hover) { .snack-turn button:hover .pack { rotate: -6deg; scale: 1.12; } .snack-turn button:hover { color: var(--brick); } .fine a:hover { color: var(--brick); } }
 
 @media (max-width: 899px) {
   .strip-tab { padding: 8px 5px 8px; gap: 5px; }
   .strip { --word: -21px; }
   .strip-word { display: none; }
   .corner { top: 10px; }
-  .corner > * { height: 46px; padding-inline: 15px; }
+  .corner > :is(a, button) { height: 46px; padding-inline: 15px; }
   .snack-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .snack-stage { min-height: 56svh; }
+  .snack-stage { position: relative; height: 56svh; }
   .snack-big > span { font-size: calc(24svh / .675); }
-  .snack-pack { inset: 9% 12% 5%; }
-  .snack-note { left: 5%; top: auto; bottom: 5%; }
+  .snack-pack { inset: 7% 12% 12%; }
+  .snack-note { left: 5%; top: auto; bottom: 2.5%; }
+  .snack-note .note-words { max-width: none; }
+  .snack-taste { width: 100%; }
+  .snack-taste ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
   .snack-note .note-arrow { display: none; }
   .snack-stage .b0 { left: 2%; bottom: 20%; }
   .snack-info { padding-top: 24px; gap: 16px; }
   .snack-info h2 { margin-top: 0; }
   .snack-close { position: fixed; z-index: 3; top: 12px; right: 12px; background: var(--cream); }
   .snack-act { width: 100%; }
+  .snack-turn { gap: 12px; }
+  .snack-turn .pack { width: 38px; }
+  .snack-turn button { gap: 8px; }
 }

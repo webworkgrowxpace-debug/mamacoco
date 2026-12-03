@@ -16,6 +16,7 @@
 /* The plank */
 .shelf ul::before { content: ''; position: absolute; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); bottom: 152px; height: 30px; background: linear-gradient(#7a4022 0 9px, var(--choc) 9px); box-shadow: 0 16px 16px -6px rgb(28 11 6 / .38); z-index: -1; }
 .spot { display: grid; justify-items: start; position: relative; flex: 0 1 auto; min-width: 0; }
+.gone { display: none; }
 .spot-pack { display: block; position: relative; }
 .spot-pack::after { content: ''; position: absolute; left: 3%; right: 3%; bottom: -5px; height: 20px; border-radius: 50%; background: radial-gradient(closest-side, rgb(28 11 6 / .66), transparent); z-index: -1; }
 .spot-pack .pack { height: calc(var(--h) * var(--u)); width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform .45s var(--out); }
@@ -51,13 +52,13 @@
   .shelf ul, .s-choco ul, .s-bars ul, .s-mixes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 0; }
   .shelf ul::before { display: none; }
   .spot { align-content: end; justify-items: stretch; }
-  .spot::before { content: ''; position: absolute; inset: auto -40px 158px; height: 26px; background: linear-gradient(#7a4022 0 7px, var(--choc) 7px); box-shadow: 0 12px 12px -6px rgb(28 11 6 / .38); z-index: -1; }
+  .gone { display: grid; align-content: end; justify-items: center; gap: 12px; position: relative; padding-bottom: 180px; }
+  .gone .hand { font-size: 1.25rem; line-height: 1.1; rotate: -5deg; max-width: 7em; text-align: center; text-wrap: balance; }
+  .gone .bit { width: 66%; filter: drop-shadow(0 6px 4px rgb(28 11 6 / .34)); }
+  .spot::before, .gone::before { content: ''; position: absolute; inset: auto -40px 158px; height: 26px; background: linear-gradient(#7a4022 0 7px, var(--choc) 7px); box-shadow: 0 12px 12px -6px rgb(28 11 6 / .38); z-index: -1; }
   .spot:nth-child(odd)::before { left: calc(-1 * var(--edge)); right: -8px; }
-  .spot:nth-child(even)::before { right: calc(-1 * var(--edge)); left: -8px; }
-  .spot:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .spot:last-child:nth-child(odd)::before { right: calc(-1 * var(--edge)); }
+  .spot:nth-child(even)::before, .gone::before { right: calc(-1 * var(--edge)); left: -8px; }
   .spot-pack { justify-self: center; }
-  .spot:last-child:nth-child(odd) .spot-pack { justify-self: start; }
   .spot-label { height: 174px; padding-top: 28px; min-width: 0; }
   .spot-label h3 { font-size: 1.1rem; }
   .spot-label .btn { padding-inline: 14px; gap: 9px; white-space: nowrap; }

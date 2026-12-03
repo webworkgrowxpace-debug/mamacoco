@@ -5,16 +5,17 @@
 .hamper-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 90px); align-items: start; margin-top: 6svh; }
 
 .gift { position: sticky; top: 14svh; padding-inline: 6%; }
-.gift-box { position: relative; height: min(62svh, 40vw); --box: min(25svh, 17vw); }
+.gift-box { position: relative; height: min(62svh, 40vw); --box: min(25svh, 17vw); --u: min(27svh, 18vw); }
 /* An open carton: back flap, well, front wall printed with her pattern */
 .gift-back { position: absolute; left: 4%; right: 4%; bottom: calc(var(--box) * .55); height: calc(var(--box) * .72); background: #8a4a24; }
 .gift-back::before, .gift-back::after { content: ''; position: absolute; bottom: 0; width: 13%; height: 100%; background: #a85f30; }
 .gift-back::before { right: 100%; clip-path: polygon(100% 0, 0 62%, 0 100%, 100% 100%); }
 .gift-back::after { left: 100%; clip-path: polygon(0 0, 100% 62%, 100% 100%, 0 100%); }
 .gift-well { position: absolute; left: 4%; right: 4%; bottom: calc(var(--box) * .42); height: 100%; pointer-events: none; }
-.gift-item { position: absolute; bottom: 0; translate: -50% 0; transform-origin: 50% 100%; pointer-events: auto; z-index: 2; transition: left .5s var(--out); }
+/* Wide packs stop at the wall of the box, whatever their place in the row. */
+.gift-item { position: absolute; left: clamp(var(--half) * var(--u), var(--x), 100% - var(--half) * var(--u)); bottom: 0; translate: -50% 0; transform-origin: 50% 100%; pointer-events: auto; z-index: 2; transition: left .5s var(--out); }
 .gift-item.behind { z-index: 1; bottom: 7%; }
-.gift-item .pack { height: calc(var(--h) * min(27svh, 18vw)); width: auto; max-width: none; filter: drop-shadow(0 8px 8px rgb(28 11 6 / .35)); transition: translate .35s var(--out); }
+.gift-item .pack { height: calc(var(--h) * var(--u)); width: auto; max-width: none; filter: drop-shadow(0 8px 8px rgb(28 11 6 / .35)); transition: translate .35s var(--out); }
 @media (hover: hover) { .gift-item:hover .pack { translate: 0 -18px; } }
 .gift-well .mama { position: absolute; left: 50%; bottom: 0; translate: -50% 12%; height: calc(var(--box) * 1.9); width: auto; max-width: none; }
 .gift-front { position: absolute; left: 0; right: 0; bottom: 0; height: var(--box); background: #c9783e; z-index: 3; display: grid; place-items: center; box-shadow: 0 34px 34px -18px rgb(28 11 6 / .6); pointer-events: none; }
@@ -26,8 +27,15 @@
 .gift-tag span:first-child { font-size: 1.16em; border-bottom: 2px dotted rgb(42 18 10 / .5); }
 .gift-more { position: absolute; left: 3%; bottom: calc(var(--box) * .12); z-index: 4; background: var(--honey); padding: 9px 14px 6px; font: 800 1.05rem/1 var(--display); font-stretch: 82%; }
 .gift-hint { font-size: 1.35rem; margin-top: 26px; text-align: center; }
+.gift-hint b { font: 900 1.5rem/.6 var(--display); font-stretch: 78%; margin-right: 8px; }
 
 .picker { --ground: var(--cream); background: var(--cream); padding: clamp(16px, 2vw, 30px); }
+.mama-packs { --ground: var(--honey); --hot: var(--clay); background: var(--honey); margin: calc(-1 * clamp(16px, 2vw, 30px)) calc(-1 * clamp(16px, 2vw, 30px)) 10px; padding: clamp(18px, 2vw, 30px) clamp(16px, 2vw, 30px) 14px; }
+.mama-packs h3 { font-size: clamp(1.35rem, 1.9vw, 1.9rem); line-height: 1.02; font-stretch: 72%; }
+.mama-packs > div { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.mama-packs .btn { flex: 1 0 auto; padding-inline: 14px; white-space: nowrap; }
+.mama-packs .btn b { font-weight: inherit; }
+.mama-packs .hand { font-size: 1.2rem; text-wrap: balance; }
 .picks li { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; min-height: 74px; border-bottom: 2px dashed rgb(42 18 10 / .26); padding: 6px 0; }
 .pick-thumb { height: 60px; display: grid; place-items: center; transition: rotate .4s var(--out), scale .4s var(--out); }
 .pick-thumb .pack { width: 58px; height: 60px; object-fit: contain; }
@@ -47,11 +55,13 @@
   .hamper-grid { display: block; margin-top: 0; }
   /* The box stays in view while you pick */
   .gift { top: 0; z-index: 5; padding: 84px 0 10px; background: var(--sage); margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
-  .gift-box { height: 24svh; --box: 10.5svh; }
-  .gift-item .pack { height: calc(var(--h) * 14.5svh); }
+  .gift-box { height: 24svh; --box: 10.5svh; --u: 14.5svh; }
   .gift-tag { padding: 10px 10px 6px 30px; width: 42%; font-size: 1.05rem; }
   .gift-tag::before { left: 12px; width: 10px; height: 10px; }
   .gift-hint { margin-top: 10px; font-size: 1.1rem; text-align: left; max-width: 54%; line-height: 1.1; }
+  .mama-packs > div { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .mama-packs .btn { padding: 11px 6px 9px; text-align: center; font-size: .95rem; }
+  .mama-packs .btn b { display: block; font-size: 1.4rem; font-weight: 900; font-stretch: 76%; margin-top: 4px; }
   .gift-form { grid-template-columns: 1fr; }
   .gift-sum .btn { width: 100%; justify-content: space-between; }
 }

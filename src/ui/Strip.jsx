@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { byId } from '../data/products'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { rupees } from '../lib/order'
@@ -15,10 +16,12 @@ const links = [
 
 /** Navigation as the cocoa seal strip that hangs over every Mama Coco lid. */
 export function Strip() {
-  const { count, total, setOpen, pulse } = useCart()
+  const { count, landed, total, setOpen, pulse, qtyOf } = useCart()
   const [pulled, setPulled] = useState(false)
   const [short, setShort] = useState(false)
+  const [slip, setSlip] = useState(false)
   const root = useRef(null)
+  const kept = pulse && qtyOf(pulse.id) > 0 // it may have been taken out again while still in the air
 
   useEffect(() => {
     const on = () => setShort(scrollY > innerHeight * 0.4)
@@ -26,6 +29,14 @@ export function Strip() {
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
   }, [])
+
+  // The packing slip peeks out for a moment each time a snack lands.
+  useEffect(() => {
+    if (!pulse) return
+    setSlip(true)
+    const t = setTimeout(() => setSlip(false), 2400)
+    return () => clearTimeout(t)
+  }, [pulse])
 
   useEffect(() => {
     if (!pulled) return
@@ -55,12 +66,18 @@ export function Strip() {
       </nav>
       <div className="corner">
         <a className="corner-shop" href="#pantry" onClick={(e) => follow(e, '#pantry')}>Shop</a>
-        <button type="button" className="corner-box" onClick={() => setOpen(true)} aria-label={`Open your ${site.box}, ${count} ${count === 1 ? 'snack' : 'snacks'}${count ? `, ${rupees(total)}` : ''}`}>
+        <button type="button" className="corner-box" data-box onClick={() => setOpen(true)} aria-label={`Open your ${site.box}, ${count} ${count === 1 ? 'snack' : 'snacks'}${count ? `, ${rupees(total)}` : ''}`}>
           <span>{site.box}</span>
-          <b key={pulse?.n ?? 0} className={pulse ? 'bump' : ''}>{count}</b>
+          <b key={pulse?.n ?? 0} className={pulse ? 'bump' : ''}>{landed}</b>
         </button>
+        {pulse && (
+          <p className={`slip ${slip && kept ? 'show' : ''}`} aria-hidden="true">
+            <span>{byId[pulse.id].name}</span>
+            <b>{rupees(total)}</b>
+          </p>
+        )}
       </div>
-      <span className="sr" role="status">{pulse ? `Added. ${count} in your ${site.box}, ${rupees(total)}.` : ''}</span>
+      <span className="sr" role="status">{kept ? `Added. ${count} in your ${site.box}, ${rupees(total)}.` : ''}</span>
     </header>
   )
 }

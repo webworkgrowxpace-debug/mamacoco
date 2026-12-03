@@ -4,6 +4,7 @@ export function Pack({ product, file, w, h, sizes = '40vw', eager = false, class
   return (
     <img
       className={`pack ${className}`}
+      data-pack={product?.id}
       src={`/img/packs/${pack.file}.webp`}
       srcSet={`/img/packs/${pack.file}-sm.webp ${Math.max(260, Math.floor(pack.w / 2))}w, /img/packs/${pack.file}.webp ${pack.w}w`}
       sizes={sizes}

@@ -1,6 +1,7 @@
 import { gsap, goTo, useScene } from '../lib/motion'
 import { site } from '../data/site'
-import { whatsappUrl } from '../lib/order'
+import { useCart } from '../lib/cart'
+import { rupees, whatsappUrl } from '../lib/order'
 import { Fit } from '../ui/Fit'
 import { Bit, Mama } from '../ui/Pack'
 import { Icon } from '../ui/Icon'
@@ -8,6 +9,7 @@ import './finale.css'
 
 /** The last word, and the footer. */
 export function Finale() {
+  const { count, total, setOpen } = useCart()
   const root = useScene((q, { calm, root }) => {
     if (calm) return
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top 85%', end: 'top 5%', scrub: 0.5 } })
@@ -30,6 +32,11 @@ export function Finale() {
         <Bit img="almond-a" w={248} h={224} className="lb1" />
         <Bit img="hazel-c" w={273} h={249} className="lb2" />
       </div>
+      <button type="button" className="last-go" onClick={() => (count ? setOpen(true) : goTo('#pantry'))}>
+        <span>{count ? `Open your ${site.box}` : `Fill your ${site.box}`}</span>
+        {count > 0 && <b>{rupees(total)}</b>}
+        <Icon name="right" size={44} />
+      </button>
       <div className="foot">
         <span className="foot-mark" role="img" aria-label="Mama Coco, homemade with love" />
         <address>{site.address.map((l) => <span key={l}>{l}</span>)}</address>

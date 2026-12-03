@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { byId, categoryLabel, products } from '../data/products'
 import { site } from '../data/site'
+import { ingredients, seven } from '../data/story'
 import { gsap, isCalm } from '../lib/motion'
 import { askAboutUrl, rupees } from '../lib/order'
 import { useCart } from '../lib/cart'
@@ -21,9 +22,13 @@ export function Snack({ id, open, close }) {
   )
 }
 
+// Only what the name, the pack line or the Signature 7 list says. The full list is on the label.
+const tasteOf = (id) => (id === 'signature-7' ? seven : ingredients.filter((i) => i.in.includes(id)).map((i) => ({ ...i, name: i.label })))
+
 function SnackBody({ product, open, close }) {
   const stage = useRef(null)
-  const { setOpen, count } = useCart()
+  const { setOpen, count, landed, pulse } = useCart()
+  const taste = tasteOf(product.id)
   const at = products.indexOf(product)
   const next = products[(at + 1) % products.length]
   const prev = products[(at - 1 + products.length) % products.length]
@@ -71,15 +76,21 @@ function SnackBody({ product, open, close }) {
           <div><dt>Price</dt><dd>{product.price ? rupees(product.price) : 'On WhatsApp'}</dd></div>
           <div><dt>Shelf</dt><dd>{categoryLabel(product.category)}</dd></div>
         </dl>
-        {product.veg && <VegMark />}
         <div className="snack-act">
           <Buy product={product} className="big" />
-          {count > 0 && <button type="button" className="btn line" onClick={() => { close(); setOpen(true) }}><span>See your {site.box}</span></button>}
+          {count > 0 && <button type="button" className="btn line" data-box onClick={() => { close(); setOpen(true) }}><span>See your {site.box}</span><b key={pulse?.n ?? 0} className={pulse ? 'tally bump' : 'tally'}>{landed}</b></button>}
         </div>
+        {taste.length > 0 && (
+          <div className="snack-taste">
+            <h3>You’ll taste</h3>
+            <ul>{taste.map((t) => <li key={t.name}><Bit img={t.img} w={t.w} h={t.h} />{t.name}</li>)}</ul>
+          </div>
+        )}
+        {product.veg && <VegMark />}
         <p className="fine">Ingredients, allergens and storage are printed on the label. <a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
         <div className="snack-turn">
-          <button type="button" onClick={() => open(prev.id)}><Icon name="left" size={18} /><span>{prev.name}</span></button>
-          <button type="button" onClick={() => open(next.id)}><span>{next.name}</span><Icon name="right" size={18} /></button>
+          <button type="button" onClick={() => open(prev.id)}><Icon name="left" size={18} /><Pack product={prev} sizes="48px" alt="" /><span>{prev.name}</span></button>
+          <button type="button" onClick={() => open(next.id)}><span>{next.name}</span><Pack product={next} sizes="48px" alt="" /><Icon name="right" size={18} /></button>
         </div>
       </div>
     </div>

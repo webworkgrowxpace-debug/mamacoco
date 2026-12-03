@@ -11,9 +11,9 @@ export function Price({ product }) {
 export function Stepper({ name, qty, onChange }) {
   return (
     <span className="stepper" role="group" aria-label={`Quantity of ${name}`}>
-      <button type="button" onClick={() => onChange(qty - 1)} aria-label={`One less ${name}`}><Icon name="minus" size={16} /></button>
+      <button type="button" onClick={(e) => onChange(qty - 1, e.currentTarget)} aria-label={`One less ${name}`}><Icon name="minus" size={16} /></button>
       <output aria-live="polite">{qty}</output>
-      <button type="button" onClick={() => onChange(qty + 1)} aria-label={`One more ${name}`}><Icon name="plus" size={16} /></button>
+      <button type="button" onClick={(e) => onChange(qty + 1, e.currentTarget)} aria-label={`One more ${name}`}><Icon name="plus" size={16} /></button>
     </span>
   )
 }
@@ -42,11 +42,11 @@ export function Buy({ product, label = `Add to ${site.box}`, className = '' }) {
   return (
     <span className={`buy ${className}`} ref={box}>
       {qty === 0 ? (
-        <button type="button" className="btn" aria-label={`${label}: ${product.name}`} onClick={(e) => { if (e.detail === 0) setHadFocus(true); add(product.id) }}>
+        <button type="button" className="btn" aria-label={`${label}: ${product.name}`} onClick={(e) => { if (e.detail === 0) setHadFocus(true); add(product.id, e.currentTarget) }}>
           <span>{label}</span><Icon name="plus" size={16} />
         </button>
       ) : (
-        <Stepper name={product.name} qty={qty} onChange={(n) => { if (n === 0) setHadFocus(true); if (n > qty) add(product.id); else setQty(product.id, n) }} />
+        <Stepper name={product.name} qty={qty} onChange={(n, from) => { if (n === 0) setHadFocus(true); if (n > qty) add(product.id, from); else setQty(product.id, n) }} />
       )}
     </span>
   )
