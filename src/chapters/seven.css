@@ -6,13 +6,13 @@
 .seven-num span { display: block; animation: rise7 .5s var(--out); }
 @keyframes rise7 { from { transform: translateY(9%) scaleY(.9); opacity: .3; } }
 .seven-scene { position: relative; height: 100%; }
-.seven-jar { position: absolute; left: 47%; bottom: 10svh; }
-.seven-jar .pack { height: 76svh; width: auto; max-width: none; filter: drop-shadow(0 34px 22px rgb(10 2 0 / .55)); transition: rotate .5s var(--out); }
+.seven-jar { position: absolute; left: 54%; bottom: 10svh; }
+.seven-jar .pack { height: 70svh; width: auto; max-width: none; filter: drop-shadow(0 34px 22px rgb(10 2 0 / .55)); transition: rotate .5s var(--out); }
 .seven-jar.small .pack { height: min(44svh, 388px); margin-left: 12%; }
 @media (hover: hover) { .seven-jar:hover .pack { rotate: -3deg; } }
-.seven-bowl { position: absolute; left: 9%; bottom: 5svh; width: min(30vw, 480px); z-index: 2; }
+.seven-bowl { position: absolute; left: 5%; bottom: 5svh; width: min(26vw, 420px); z-index: 2; }
 .seven-bowl .bit { width: 100%; filter: drop-shadow(0 26px 16px rgb(10 2 0 / .6)); }
-.drop { position: absolute; left: calc(9% + min(15vw, 240px)); bottom: calc(5svh + min(14vw, 220px)); width: 0; height: 0; display: grid; place-items: center; z-index: 1; }
+.drop { position: absolute; left: calc(5% + min(13vw, 210px)); bottom: calc(5svh + min(12vw, 193px)); width: 0; height: 0; display: grid; place-items: center; z-index: 1; }
 .drop .bit { width: auto; max-width: none; min-width: 90px; filter: drop-shadow(0 16px 10px rgb(10 2 0 / .5)); }
 .seven:not(.live) .drop { display: none; }
 .seven-text { z-index: 3; padding-right: var(--edge); display: grid; gap: 2.6svh; justify-items: start; }
@@ -32,11 +32,11 @@
   .seven.live { height: 320svh; }
   .seven-stage { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding-top: 84px; max-height: 920px; }
   .seven-num { font-size: 110vw; left: -2vw; top: 33%; }
-  .seven-jar { left: 50%; bottom: 0; }
-  .seven-jar .pack { height: 37svh; }
+  .seven-jar { left: 54%; bottom: 0; }
+  .seven-jar .pack { height: 35svh; }
   .seven-jar.small .pack { height: min(23svh, 49vw); margin-left: 0; }
-  .seven-bowl { left: 4%; bottom: -8px; width: 54vw; }
-  .drop { left: calc(4% + 27vw); bottom: 24vw; }
+  .seven-bowl { left: 3%; bottom: -8px; width: 50vw; }
+  .drop { left: calc(3% + 25vw); bottom: 22vw; }
   .drop .bit { min-width: 64px; max-width: 120px; }
   .seven-text { padding: 20px var(--edge) 18px; gap: 10px; }
   .seven-text h2 { font-size: min(18vw, 10svh); }
@@ -55,4 +55,10 @@
   .seven-buy > .buy, .seven-buy > .btn { flex: 1 0 100%; }
   .seven-buy .buy > * { flex: 1; justify-content: space-between; }
   .seven-buy > .btn { justify-content: space-between; }
+}
+
+/* Small landscape screens: the jar keeps clear of the list. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .seven-jar { left: 46%; }
+  .seven-jar .pack { height: min(70svh, 48vw); }
 }

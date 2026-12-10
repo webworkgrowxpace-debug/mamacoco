@@ -22,7 +22,7 @@
 .foot::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(var(--gold) 0 16%, transparent 16% 30%, var(--gold) 30% 100%); }
 .foot-mark { width: min(100%, 300px); aspect-ratio: 617 / 165; background: var(--cream); -webkit-mask: url(/img/brand/wordmark.webp) 0 50% / contain no-repeat; mask: url(/img/brand/wordmark.webp) 0 50% / contain no-repeat; }
 .foot address span { display: block; }
-.foot li a, .foot-end a { display: inline-block; padding: 5px 0; text-underline-offset: 4px; }
+.foot li a, .foot-end a { display: inline-block; padding: 9px 0; text-underline-offset: 4px; }
 .foot-end { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 30px; border-top: 1px dashed rgb(255 243 221 / .4); padding-top: 18px; align-items: baseline; }
 .foot-end [lang] { color: var(--honey); font-size: 1.1rem; }
 .foot :focus-visible { outline-color: var(--honey); }

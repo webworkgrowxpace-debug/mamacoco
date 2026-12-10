@@ -16,14 +16,6 @@ export const ingredients = [
   { id: 'chocolate', label: 'Chocolate', img: 'choc-chunk', w: 303, h: 292, size: 1, from: [-46, -4, 40, 1.8], in: ['choco-butter-cookies', 'choco-balls', 'nutella-oats-bar', 'mini-wheat-cookies'] },
 ]
 
-// A wall calendar, the way every Kerala kitchen has one. No real dates, only moods.
-export const calendar = [
-  { title: ['The oats', 'come out.'], scene: 'mini-oats', crop: '4% 72%', zoom: 2.5, day: 3, scribble: 'get the oats out' },
-  { title: ['Cookies', 'happen.'], scene: 'mini-oats', crop: '92% 92%', zoom: 2, day: 12, scribble: 'cookies! do not touch' },
-  { title: ['The jars', 'fill up.'], scene: 'mini-oats', crop: '56% 56%', zoom: 1.35, day: 20, scribble: 'jars, lids, labels' },
-  { title: ['The jars', 'go empty.'], scene: 'wheat', crop: '0% 78%', zoom: 1.9, day: 28, scribble: 'who finished it?' },
-]
-
 // Morning to midnight. Vertical scroll moves the clock, the light and the snacks.
 export const day = [
   { at: 7 * 60, product: 'protein-mix', bits: ['almond-b', 'pumpkin-b'], say: ['Up', 'early'], tell: 'The first spoon of the day is the quiet one.', ground: '#fff3dd', ink: '#2a120a' },

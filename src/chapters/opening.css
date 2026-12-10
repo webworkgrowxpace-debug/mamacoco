@@ -93,7 +93,7 @@
   .promise .btn { grid-column: 1; grid-row: auto; justify-self: stretch; justify-content: space-between; margin-top: 4px; }
 
   .brand { padding: 104px var(--edge) 0; justify-content: flex-start; gap: 18px; }
-  .amma { font-size: 34vw; left: 2vw; top: 45svh; }
+  .amma { font-size: 34vw; left: 2vw; top: 49svh; }
   .brand h2 { font-size: min(21vw, 13svh); line-height: .84; }
   .about { font-size: 1.06rem; line-height: 1.36; max-width: 31em; }
   .about .hand { display: none; }
@@ -116,3 +116,15 @@
   .f4 { bottom: calc(100svh + 168px); }
   .portal .lady { left: 3.5%; top: auto; bottom: 3.6svh; }
 }
+
+/* Short phones: her words end before she begins. */
+@media (max-width: 599px) and (max-height: 700px) {
+  .brand { padding-top: 86px; gap: 12px; }
+  .brand h2 { font-size: min(21vw, 11svh); }
+  .about { font-size: .98rem; }
+  .lady { height: min(33svh, 76vw); }
+  .amma { top: 54svh; }
+  .m2 { display: none; }
+}
+/* Small laptops: the first note drops below the headline. */
+@media (min-width: 900px) and (max-width: 1180px) { .m1 { top: 27%; } }

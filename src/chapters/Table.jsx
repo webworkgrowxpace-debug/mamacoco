@@ -22,24 +22,55 @@ export function Table({ openSnack }) {
   const root = useRef(null)
   const ring = useRef(null)
   const disc = useRef(null)
-  const state = useRef({ angle: 0, target: 0, raf: 0, on: false, drag: null, moved: 0, w: 0, h: 0 })
+  const turn = useRef(null)
+  const state = useRef({ angle: 0, target: 0, raf: 0, on: false, drag: null, moved: 0, w: 0, rx: 0, ry: 0, narrow: false })
   const product = products[active]
 
   const place = useCallback((angle) => {
-    const { w, h } = state.current
-    const rx = Math.min(w * 0.43, 780)
-    const rise = h * 0.3
+    const { rx, ry, narrow } = state.current
+    // Where the first and second neighbour stand, as angles round the table.
+    const first = narrow ? 1.15 : 0.73
+    const second = narrow ? 1.5 : 1.4
+    const reach = narrow ? 1 : 2 // neighbours on each side that stay on the table
     const seats = ring.current.children
     for (let i = 0; i < N; i++) {
       const a = i * STEP - angle
-      const depth = (Math.cos(a) + 1) / 2 // 1 is right in front of you
-      const front = Math.max(0, Math.cos(Math.min(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / STEP, 1) * (Math.PI / 2)))
-      const scale = 0.2 + 0.42 * depth ** 1.5 + 0.38 * front
-      seats[i].style.transform = `translate3d(${(Math.sin(a) * rx).toFixed(1)}px, ${((depth - 1) * rise).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`
-      seats[i].style.zIndex = Math.round(depth * 100)
+      const d = Math.atan2(Math.sin(a), Math.cos(a)) / STEP // steps from the front, signed
+      const k = Math.abs(d)
+      const at = Math.min(k, 1) * first + Math.min(Math.max(0, k - 1), 1.6) * (second - first)
+      const x = Math.sign(d) * Math.sin(Math.min(at, Math.PI / 2)) * rx
+      const y = (Math.cos(at) - 1) * ry
+      const scale = k < 1 ? 1 - 0.48 * k : Math.max(0.3, 0.52 - 0.12 * (k - 1))
+      const seen = Math.max(0, Math.min(1, (reach + 0.6 - k) / 0.6))
+      const seat = seats[i].style
+      seat.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`
+      seat.zIndex = 100 - Math.round(k * 10)
+      seat.opacity = seen.toFixed(3)
+      seat.visibility = seen ? 'visible' : 'hidden'
     }
-    disc.current.style.transform = `rotateX(74deg) rotateZ(${((angle * 180) / Math.PI).toFixed(2)}deg)`
+    disc.current.style.transform = `rotateX(var(--tilt)) rotateZ(${((angle * 180) / Math.PI).toFixed(2)}deg)`
   }, [])
+
+  // The disc and the places on it come from the same two radii, so nothing stands off the table.
+  const measure = useCallback(() => {
+    const s = state.current
+    const el = ring.current
+    s.w = el.clientWidth
+    s.narrow = s.w < 700
+    s.rx = Math.min(s.w * 0.45, 640)
+    s.ry = s.narrow ? 40 : el.clientHeight * 0.2
+    const lip = s.narrow ? 30 : 44 // table showing in front of the front snack
+    const wide = Math.min(s.rx * (s.narrow ? 1.14 : 1.13), s.w * 0.52)
+    const deep = s.ry + lip
+    const foot = el.offsetTop + el.clientHeight - parseFloat(getComputedStyle(el.children[0]).bottom)
+    const top = turn.current
+    top.style.left = `${el.offsetLeft + s.w / 2 - wide}px`
+    top.style.width = `${wide * 2}px`
+    top.style.top = `${foot - s.ry - deep}px`
+    top.style.height = `${deep * 2}px`
+    top.style.setProperty('--tilt', `${Math.acos(deep / wide)}rad`)
+    place(s.angle)
+  }, [place])
 
   const run = useCallback(() => {
     const s = state.current
@@ -67,15 +98,12 @@ export function Table({ openSnack }) {
 
   useEffect(() => {
     const s = state.current
-    const ro = new ResizeObserver(() => {
-      s.w = ring.current.clientWidth
-      s.h = ring.current.clientHeight
-      place(s.angle)
-    })
+    const ro = new ResizeObserver(measure)
     ro.observe(ring.current)
+    ro.observe(root.current)
     const stop = whileVisible(root.current, () => { s.on = true; run() }, () => { s.on = false; cancelAnimationFrame(s.raf) })
     return () => { ro.disconnect(); stop(); cancelAnimationFrame(s.raf) }
-  }, [place, run])
+  }, [measure, run])
 
   const down = (e) => {
     if (e.button) return
@@ -125,7 +153,7 @@ export function Table({ openSnack }) {
         {product.big.map((l) => <span key={l}><Fit>{l}</Fit></span>)}
       </p>
 
-      <div className="turn" aria-hidden="true">
+      <div className="turn" ref={turn} aria-hidden="true">
         <div className="turn-disc" ref={disc}>
           <svg viewBox="0 0 400 400">
             <circle className="top" cx="200" cy="200" r="199" />

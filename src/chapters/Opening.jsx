@@ -8,6 +8,12 @@ import { Icon } from '../ui/Icon'
 import './opening.css'
 
 // Two letters per block, so phones can stack the name as MA / MA / CO / CO.
+// The hero keeps the earlier studio cutouts; every other chapter shows the current pack photos.
+const studio = (id, file, w, h) => ({ ...byId[id], pack: { file, w, h } })
+const granola = studio('classic-granola-bar', 'hero-granola', 664, 1143)
+const oats = studio('mini-oats-cookies', 'hero-oats', 571, 645)
+const nutella = studio('nutella-oats-bar', 'nutella-hand', 674, 1209)
+
 const letters = (word) => [...word].map((l, i) => <span key={i} className="letter">{l}</span>)
 
 /**
@@ -181,9 +187,9 @@ export function Opening() {
           <div className="o-slot"><Mama small eager /></div>
         </div>
 
-        <div className="bar"><div data-depth="46"><span className="in"><Pack product={byId['classic-granola-bar']} sizes="(min-width: 900px) 16vw, 28vw" eager alt="" /></span></div></div>
-        <div className="jar"><div data-depth="70"><span className="in"><Pack product={byId['mini-oats-cookies']} sizes="(min-width: 900px) 24vw, 46vw" eager alt="" /></span></div></div>
-        <div className="hand-bar"><div data-depth="54"><span className="in"><Pack product={byId['nutella-oats-bar']} sizes="(min-width: 900px) 32vw, 64vw" eager alt="" /></span></div></div>
+        <div className="bar"><div data-depth="46"><span className="in"><Pack product={granola} sizes="(min-width: 900px) 16vw, 28vw" eager alt="" /></span></div></div>
+        <div className="jar"><div data-depth="70"><span className="in"><Pack product={oats} sizes="(min-width: 900px) 24vw, 46vw" eager alt="" /></span></div></div>
+        <div className="hand-bar"><div data-depth="54"><span className="in"><Pack product={nutella} sizes="(min-width: 900px) 32vw, 64vw" eager alt="" /></span></div></div>
 
         <div className="fly f3"><div data-depth="90"><span className="in"><Bit img="cashew-a" w={234} h={300} eager /></span></div></div>
         <div className="fly f4"><div data-depth="110"><span className="in"><Bit img="hazel-c" w={273} h={249} eager /></span></div></div>

@@ -26,7 +26,7 @@ Homemade with love. Small-batch homemade treats, crafted for the moments worth s
 
 ## Capabilities and Constraints
 
-- Catalogue, weights and prices: `src/data/products.js`. Prices, weights and ingredients come from Mama Coco's WhatsApp catalogue (wa.me/c/917558888422, read on 3 December 2026). Homestyle Wheat Cookies and Wheat Cookies are not in that catalogue, so the site asks for the price on WhatsApp. The catalogue's struck-out prices are not shown. Masala Biscuits carry the brown non-veg mark and list eggs, so every place that sells them says so. The catalogue sells Milky Confection as 65g while its wrapper prints 60g; the site follows the catalogue until Mama Coco settles it.
+- Catalogue, weights and prices: `src/data/products.js`. Prices, weights and ingredients come from Mama Coco's WhatsApp catalogue (wa.me/c/917558888422, read on 3 December 2026). Homestyle Wheat Cookies and Wheat Cookies are not in that catalogue, so the site asks for the price on WhatsApp. The catalogue's struck-out prices are not shown. Masala Biscuits carry the brown non-veg mark and list eggs, so every place that sells them says so. The large Milky Confection is 60g, as its wrapper prints (confirmed by the owner on 10 December 2026); the WhatsApp catalogue still says 65g.
 - Orders go to the WhatsApp number in `src/data/site.js`. No online payment.
 - No discounts, offers, certifications, nutrition figures, health claims or testimonials unless Mama Coco confirms them.
 

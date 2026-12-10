@@ -14,7 +14,7 @@ npm run lint
 | --- | --- |
 | Prices, weights, product names and lines | `src/data/products.js` |
 | WhatsApp number and address | `src/data/site.js` |
-| Words in the ingredients, calendar and day chapters | `src/data/story.js` |
+| Words in the ingredients and day chapters | `src/data/story.js` |
 | The WhatsApp order message | `src/lib/order.js` |
 | Colours and fonts | top of `src/styles/base.css` |
 
@@ -28,6 +28,9 @@ becomes a normal product everywhere: pantry, table, hamper, cart and search data
 
 ## Images
 
-- `assets/products`, `assets/brand`: the original photos and logos. The site does not load these.
+- `assets/photos-2026-12-08`: Mama Coco's own phone photos. The pack cutouts are made from these
+  (Homestyle Wheat Cookies has none yet and still uses its older picture).
+  The hero is the exception: it keeps the earlier studio cutouts (`nutella-hand`, `hero-oats`, `hero-granola`).
+- `assets/products`, `assets/brand`: the earlier pictures and logos. The site does not load these.
 - `public/img/packs`, `public/img/bits`: background-free cutouts made from those photos.
 - `assets/cutouts-spare`: finished cutouts the site does not use yet.

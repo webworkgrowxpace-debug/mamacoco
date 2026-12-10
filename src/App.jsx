@@ -6,7 +6,6 @@ import { CartDrawer } from './ui/CartDrawer'
 import { Snack } from './ui/Snack'
 import { Opening } from './chapters/Opening'
 import { Ingredients } from './chapters/Ingredients'
-import { Making } from './chapters/Making'
 import { Table } from './chapters/Table'
 import { Day } from './chapters/Day'
 import { Pantry } from './chapters/Pantry'
@@ -14,7 +13,7 @@ import { Seven } from './chapters/Seven'
 import { Hamper } from './chapters/Hamper'
 import { Finale } from './chapters/Finale'
 
-const chapters = [Ingredients, Making, Table, Day, Pantry, Seven, Hamper]
+const chapters = [Ingredients, Table, Day, Pantry, Seven, Hamper]
 const ALL = chapters.length + 1 // and the finale
 
 /**

@@ -59,7 +59,7 @@
   .hamper h2 > span { font-size: calc(8.4svh / .675); }
   .hamper-grid { display: block; margin-top: 0; }
   /* The box stays in view while you pick */
-  .gift { top: 0; z-index: 5; padding: 84px 0 10px; background: var(--sage); margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+  .gift { top: 0; z-index: 5; padding: 84px 0 10px; box-shadow: 0 14px 14px -12px rgb(28 11 6 / .45); background: var(--sage); margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
   .gift-box { height: 24svh; --box: 10.5svh; --u: 14.5svh; }
   .gift-tag { padding: 10px 10px 6px 30px; width: 42%; font-size: 1.05rem; }
   .gift-tag::before { left: 12px; width: 10px; height: 10px; }
