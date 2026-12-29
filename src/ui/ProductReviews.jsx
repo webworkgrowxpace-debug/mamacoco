@@ -31,7 +31,7 @@ export function ProductReviews({ product, onClose }) {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/reviews.php?product=${encodeURIComponent(product.id)}`, { credentials: 'same-origin' })
+      const res = await fetch(`/api/reviews?product=${encodeURIComponent(product.id)}`, { credentials: 'same-origin' })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Could not load reviews.')
       setReviews(data.reviews || [])
@@ -66,7 +66,7 @@ export function ProductReviews({ product, onClose }) {
     }
     setBusy(true)
     try {
-      const res = await fetch('/api/reviews.php', {
+      const res = await fetch('/api/reviews', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },

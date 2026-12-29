@@ -13,7 +13,7 @@ function mc_site_base_url(): string {
         return $configured;
     }
     $scheme = mc_is_https() ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'mamacoco.in';
+    $host = $_SERVER['HTTP_HOST'] ?? 'mamacoco-foods.com';
     return $scheme . '://' . $host;
 }
 
@@ -49,7 +49,7 @@ function mc_send_html_email(string $toEmail, string $subject, string $htmlBody):
         return ['ok' => false, 'skipped' => true];
     }
 
-    $fromEmail = mc_env('MAIL_FROM', mc_env('SMTP_USER', 'orders@mamacoco.in'));
+    $fromEmail = mc_env('MAIL_FROM', mc_env('SMTP_USER', 'info@mamacocofoods.com'));
     $fromName = mc_env('MAIL_FROM_NAME', 'Mama Coco');
     $safeSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     $fromHeader = '=?UTF-8?B?' . base64_encode($fromName) . '?= <' . $fromEmail . '>';
@@ -79,11 +79,11 @@ function mc_send_html_email(string $toEmail, string $subject, string $htmlBody):
         stream_set_timeout($fp, 8);
         try {
             smtp_read_reply($fp);
-            smtp_cmd($fp, 'EHLO mamacoco.in', [250]);
+            smtp_cmd($fp, 'EHLO mamacoco-foods.com', [250]);
             if ($port === 587) {
                 smtp_cmd($fp, 'STARTTLS', [220]);
                 stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-                smtp_cmd($fp, 'EHLO mamacoco.in', [250]);
+                smtp_cmd($fp, 'EHLO mamacoco-foods.com', [250]);
             }
             smtp_cmd($fp, 'AUTH LOGIN', [334]);
             smtp_cmd($fp, base64_encode($user), [334]);

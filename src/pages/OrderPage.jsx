@@ -34,7 +34,7 @@ export function OrderPage({ orderNumber, search }) {
     try {
       const qs = new URLSearchParams({ order: orderNumber, track: '1' })
       if (token) qs.set('token', token)
-      const res = await fetch(`/api/orders.php?${qs.toString()}`, { credentials: 'same-origin' })
+      const res = await fetch(`/api/orders?${qs.toString()}`, { credentials: 'same-origin' })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Could not load order.')
       setOrder(data.order)
@@ -50,7 +50,7 @@ export function OrderPage({ orderNumber, search }) {
   const claimOrder = async () => {
     setBusy(true); setError(null)
     try {
-      const res = await fetch('/api/orders.php', {
+      const res = await fetch('/api/orders', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -67,7 +67,7 @@ export function OrderPage({ orderNumber, search }) {
   const adminAction = async (payload, okMsg) => {
     setBusy(true); setError(null); setNotice(null)
     try {
-      const res = await fetch('/api/admin.php', {
+      const res = await fetch('/api/admin', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },

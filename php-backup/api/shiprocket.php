@@ -254,7 +254,7 @@ function shiprocket_book_pickup(PDO $pdo, array $order): array {
             'billing_pincode' => (string) ($order['pin'] ?? ''),
             'billing_state' => trim((string) ($order['state'] ?? '')) ?: 'Kerala',
             'billing_country' => 'India',
-            'billing_email' => trim((string) ($order['email'] ?? '')) ?: 'orders@mamacoco.in',
+            'billing_email' => trim((string) ($order['email'] ?? '')) ?: 'info@mamacocofoods.com',
             'billing_phone' => $digitsPhone ?: '7558888422',
             'shipping_is_billing' => true,
             'order_items' => $orderItems,

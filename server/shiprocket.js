@@ -3,12 +3,19 @@
 const LOGIN_URL = 'https://apiv2.shiprocket.in/v1/external/auth/login'
 const SERVICEABILITY_URL = 'https://apiv2.shiprocket.in/v1/external/courier/serviceability/'
 const TOKEN_TTL_MS = 228 * 60 * 60 * 1000
+const INDIA_MS = 5.5 * 3_600_000
 
-let cachedToken = null
-let tokenExpiresAt = 0
+// Where the login token is kept: memory on a PC, the database on the live site, where the process can restart.
+let memory = { token: null, until: 0 }
+let store = {
+  load: () => (Date.now() < memory.until ? memory.token : null),
+  save: (token, ttlMs) => { memory = { token, until: Date.now() + ttlMs } },
+}
+export function setTokenStore(other) { store = other }
 let inflightLogin = null
 
-export async function getShiprocketToken(env, forceRefresh = false) {
+/** staleToken: the token Shiprocket just refused, if any. Many buyers at once share one login. */
+export async function getShiprocketToken(env, staleToken = null) {
   const email = (env.SHIPROCKET_EMAIL || '').trim()
   const password = (env.SHIPROCKET_PASSWORD || '').trim()
   if (!email || !password) {
@@ -16,7 +23,8 @@ export async function getShiprocketToken(env, forceRefresh = false) {
     err.code = 'SHIPROCKET_NOT_CONFIGURED'
     throw err
   }
-  if (!forceRefresh && cachedToken && Date.now() < tokenExpiresAt) return cachedToken
+  const saved = await store.load()
+  if (saved && saved !== staleToken) return saved
 
   if (!inflightLogin) {
     inflightLogin = (async () => {
@@ -28,9 +36,8 @@ export async function getShiprocketToken(env, forceRefresh = false) {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.token) throw new Error(data.message || `Shiprocket auth failed (HTTP ${res.status})`)
-      cachedToken = data.token
-      tokenExpiresAt = Date.now() + TOKEN_TTL_MS
-      return cachedToken
+      await store.save(data.token, TOKEN_TTL_MS)
+      return data.token
     })().finally(() => { inflightLogin = null })
   }
   return inflightLogin
@@ -47,10 +54,10 @@ export async function fetchShiprocketRate(env, params) {
     height: String(params.height),
   })
   const url = `${SERVICEABILITY_URL}?${query.toString()}`
-  let token = await getShiprocketToken(env, false)
+  let token = await getShiprocketToken(env)
   let res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
   if (res.status === 401) {
-    token = await getShiprocketToken(env, true)
+    token = await getShiprocketToken(env, token)
     res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
   }
   const data = await res.json().catch(() => ({}))
@@ -84,7 +91,7 @@ export async function fetchShiprocketRate(env, params) {
 
 async function shiprocketPost(env, endpoint, body) {
   const url = `https://apiv2.shiprocket.in/v1/external/${endpoint.replace(/^\//, '')}`
-  let token = await getShiprocketToken(env, false)
+  let token = await getShiprocketToken(env)
   let res = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -92,7 +99,7 @@ async function shiprocketPost(env, endpoint, body) {
     signal: AbortSignal.timeout(12000),
   })
   if (res.status === 401) {
-    token = await getShiprocketToken(env, true)
+    token = await getShiprocketToken(env, token)
     res = await fetch(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -104,7 +111,8 @@ async function shiprocketPost(env, endpoint, body) {
   return { ok: res.ok, status: res.status, data }
 }
 
-export async function dispatchShiprocketPickup(env, order) {
+/** save(fields) keeps each finished step, so a retry after a failure never creates a second shipment. */
+export async function dispatchShiprocketPickup(env, order, save = async () => {}) {
   let srOrderId = order.shiprocketOrderId || null
   let shipmentId = order.shiprocketShipmentId || null
   let awbCode = order.awbCode || null
@@ -116,7 +124,7 @@ export async function dispatchShiprocketPickup(env, order) {
   if (!shipmentId) {
     const parts = String(order.customerName || 'Customer').trim().split(/\s+/)
     const digitsPhone = String(order.phone || '').replace(/\D/g, '').slice(-10) || '7558888422'
-    const orderDate = new Date(order.createdAt || Date.now()).toISOString().slice(0, 16).replace('T', ' ')
+    const orderDate = new Date(new Date(order.createdAt || Date.now()).getTime() + INDIA_MS).toISOString().slice(0, 16).replace('T', ' ')
     const createRes = await shiprocketPost(env, 'orders/create/adhoc', {
       order_id: order.orderNumber,
       order_date: orderDate,
@@ -128,7 +136,7 @@ export async function dispatchShiprocketPickup(env, order) {
       billing_pincode: String(order.pin || ''),
       billing_state: order.state || 'Kerala',
       billing_country: 'India',
-      billing_email: order.email || 'orders@mamacoco.in',
+      billing_email: order.email || 'info@mamacocofoods.com',
       billing_phone: digitsPhone,
       shipping_is_billing: true,
       order_items: (order.items || []).map((it) => ({
@@ -150,6 +158,7 @@ export async function dispatchShiprocketPickup(env, order) {
     }
     srOrderId = Number(createRes.data.order_id || 0)
     shipmentId = Number(createRes.data.shipment_id)
+    await save({ shiprocketOrderId: srOrderId, shiprocketShipmentId: shipmentId })
   }
 
   if (!awbCode) {
@@ -163,13 +172,14 @@ export async function dispatchShiprocketPickup(env, order) {
     if (!awbData.awb_code) throw new Error(awbRes.data?.message || awbData.awb_assign_error || 'Shiprocket AWB assignment failed.')
     awbCode = String(awbData.awb_code)
     if (awbData.courier_name) courierName = String(awbData.courier_name)
+    await save({ awbCode, courierName })
   }
 
   if (pickupStatus !== 'scheduled') {
     const pickupRes = await shiprocketPost(env, 'courier/generate/pickup', { shipment_id: [shipmentId] })
     if (!pickupRes.ok) throw new Error(pickupRes.data?.message || 'Shiprocket pickup request failed.')
     pickupStatus = 'scheduled'
-    pickupScheduledDate = String(pickupRes.data?.response?.pickup_scheduled_date || new Date().toISOString().slice(0, 10))
+    pickupScheduledDate = String(pickupRes.data?.response?.pickup_scheduled_date || new Date(Date.now() + INDIA_MS).toISOString().slice(0, 10))
   }
 
   if (!labelUrl) {
@@ -195,10 +205,10 @@ export async function trackShiprocketAwb(env, awbCode) {
   const code = String(awbCode || '').trim()
   if (!code) return { available: false }
   const url = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(code)}`
-  let token = await getShiprocketToken(env, false)
+  let token = await getShiprocketToken(env)
   let res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
   if (res.status === 401) {
-    token = await getShiprocketToken(env, true)
+    token = await getShiprocketToken(env, token)
     res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
   }
   const data = await res.json().catch(() => ({}))

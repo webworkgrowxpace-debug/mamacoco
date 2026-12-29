@@ -16,10 +16,26 @@ function countMessage(month, by) {
   fs.writeFileSync(USAGE_FILE, JSON.stringify(usage))
 }
 
-/** Most messages the site may send in one calendar month, and how many it has sent. */
-export function whatsAppUsage(env) {
+// Where the monthly count is kept: a file on a PC, the database on the live site.
+let counter = {
+  sent: (month) => readUsage()[month] || 0,
+  reserve: (month, limit) => {
+    if ((readUsage()[month] || 0) >= limit) return false
+    countMessage(month, 1)
+    return true
+  },
+  release: (month) => countMessage(month, -1),
+}
+export function setMessageCounter(other) { counter = other }
+
+const monthlyLimit = (env) => {
   const limit = String(env.WHATSAPP_MONTHLY_LIMIT || '').trim()
-  return { sent: readUsage()[thisMonth()] || 0, limit: /^\d+$/.test(limit) ? Number(limit) : 1000 }
+  return /^\d+$/.test(limit) ? Number(limit) : 1000
+}
+
+/** Most messages the site may send in one calendar month, and how many it has sent. */
+export async function whatsAppUsage(env) {
+  return { sent: await counter.sent(thisMonth()), limit: monthlyLimit(env) }
 }
 
 export function isWhatsAppConfigured(env) {
@@ -38,18 +54,29 @@ async function graphPost(env, payload) {
   }
   const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneId)}/messages`
   const month = thisMonth()
-  const { sent, limit } = whatsAppUsage(env)
-  if (sent >= limit) return { ok: false, limitReached: true, error: `WhatsApp limit for this month reached (${limit} messages). It starts again on the 1st.` }
-  countMessage(month, 1)
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(10000),
-  })
+  const limit = monthlyLimit(env)
+  // No count, no message: if counting fails nothing is sent, so the limit always holds.
+  let allowed
+  try { allowed = await counter.reserve(month, limit) } catch (err) {
+    console.error('Mama Coco WhatsApp count:', err.message)
+    return { ok: false, error: 'Could not check the monthly WhatsApp limit.' }
+  }
+  if (!allowed) return { ok: false, limitReached: true, error: `WhatsApp limit for this month reached (${limit} messages). It starts again on the 1st.` }
+  let res
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000),
+    })
+  } catch (err) {
+    // Stays counted: Meta may have sent it even though no answer came back.
+    return { ok: false, error: `WhatsApp request failed: ${err.message}` }
+  }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    countMessage(month, -1)
+    await counter.release(month)
     return { ok: false, status: res.status, error: data?.error?.message || `Meta WhatsApp API error (HTTP ${res.status})` }
   }
   return { ok: true, messageId: data?.messages?.[0]?.id || null }

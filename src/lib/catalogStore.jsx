@@ -19,7 +19,7 @@ export function CatalogProvider({ children }) {
   const refreshCatalog = useCallback(async () => {
     lastFetchRef.current = Date.now()
     try {
-      const res = await fetch('/api/products.php', { credentials: 'same-origin', cache: 'no-store' })
+      const res = await fetch('/api/products', { credentials: 'same-origin', cache: 'no-store' })
       if (!res.ok) return
       const data = await res.json()
       if (Array.isArray(data.skus) && data.skus.length > 0) {

@@ -3,7 +3,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', '*.local'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx}'],
@@ -12,7 +12,7 @@ export default [
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
   },
   {
-    files: ['vite.config.js', 'server/**/*.js', 'scripts/**/*.{js,mjs}'],
+    files: ['vite.config.js', 'server.js', 'server/**/*.js', 'scripts/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },
 ]

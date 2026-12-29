@@ -13,7 +13,7 @@ require_once __DIR__ . '/api/db.php';
 
 $id = preg_replace('/[^a-z0-9_-]/', '', strtolower((string) ($_GET['id'] ?? '')));
 $scheme = mc_is_https() ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'mamacoco.in';
+$host = $_SERVER['HTTP_HOST'] ?? 'mamacoco-foods.com';
 $baseUrl = rtrim(trim(mc_env('SITE_URL')), '/') ?: ($scheme . '://' . $host);
 
 $snackHtmlPath = $id !== '' ? __DIR__ . '/snack/' . $id . '/index.html' : '';

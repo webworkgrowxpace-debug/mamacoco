@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 const AuthContext = createContext(null)
 
 async function postAuth(payload) {
-  const res = await fetch('/api/auth.php', {
+  const res = await fetch('/api/auth', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth.php', { credentials: 'same-origin' })
+      const res = await fetch('/api/auth', { credentials: 'same-origin' })
       if (!res.ok) { setUser(null); return }
       const data = await res.json()
       setUser(data.user || null)

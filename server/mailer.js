@@ -57,7 +57,7 @@ function sendViaSmtp(env, toEmail, subject, htmlBody) {
     const port = Number(env.SMTP_PORT || 465)
     const user = (env.SMTP_USER || '').trim()
     const pass = env.SMTP_PASS || ''
-    const fromEmail = (env.MAIL_FROM || user || 'orders@mamacoco.in').trim()
+    const fromEmail = (env.MAIL_FROM || user || 'info@mamacocofoods.com').trim()
     const fromName = (env.MAIL_FROM_NAME || 'Mama Coco').trim()
 
     const socket = port === 465
@@ -89,7 +89,7 @@ function sendViaSmtp(env, toEmail, subject, htmlBody) {
     ].join('\r\n')
 
     const commands = [
-      'EHLO mamacoco.in',
+      'EHLO mamacoco-foods.com',
       'AUTH LOGIN',
       Buffer.from(user).toString('base64'),
       Buffer.from(pass).toString('base64'),

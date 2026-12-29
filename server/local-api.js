@@ -1,4 +1,4 @@
-// Local Vite Dev-Server mirror of public/api/*.php for Mama Coco.
+// API for the Vite dev server on a PC. The live site uses server/live with MySQL; keep both in step.
 // Persists catalog edits, persistent login sessions, addresses, and orders in data/local-db.json.
 
 import crypto from 'node:crypto'
@@ -400,14 +400,14 @@ async function buildAuthoritativeCart(env, db, items, pin, isCod) {
 
 export function createLocalApiMiddleware(env) {
   return async (req, res, next) => {
-    const pathname = (req.url || '').split('?')[0]
+    const pathname = (req.url || '').split('?')[0].replace(/\.php$/, '')
     if (!pathname.startsWith('/api/')) return next()
 
     try {
       const db = loadDb(env)
 
-      // 1. /api/products.php
-      if (pathname === '/api/products.php') {
+      // 1. /api/products
+      if (pathname === '/api/products') {
         return sendJson(res, {
           skus: db.skus.filter((s) => s.isActive !== false),
           shippingSettings: {
@@ -419,8 +419,8 @@ export function createLocalApiMiddleware(env) {
         }, 200, { 'Cache-Control': 'no-store, no-cache, must-revalidate' })
       }
 
-      // 2. /api/shipping-rate.php
-      if (pathname === '/api/shipping-rate.php') {
+      // 2. /api/shipping-rate
+      if (pathname === '/api/shipping-rate') {
         if (req.method !== 'POST') return sendJson(res, { error: 'Method not allowed' }, 405)
         const body = await readJson(req)
         const pin = String(body.deliveryPostcode || '').trim()
@@ -479,8 +479,8 @@ export function createLocalApiMiddleware(env) {
         }
       }
 
-      // 3. /api/auth.php
-      if (pathname === '/api/auth.php') {
+      // 3. /api/auth
+      if (pathname === '/api/auth') {
         if (req.method === 'GET') return sendJson(res, { user: publicUser(getSessionUser(req, db)) })
         if (req.method !== 'POST') return sendJson(res, { error: 'Method not allowed' }, 405)
 
@@ -642,8 +642,8 @@ export function createLocalApiMiddleware(env) {
         return sendJson(res, { error: 'Unknown auth action.' }, 400)
       }
 
-      // 4. /api/orders.php
-      if (pathname === '/api/orders.php') {
+      // 4. /api/orders
+      if (pathname === '/api/orders') {
         const user = getSessionUser(req, db)
         if (req.method === 'POST') {
           const body = await readJson(req)
@@ -682,8 +682,8 @@ export function createLocalApiMiddleware(env) {
         return sendJson(res, { orders: matched.slice().reverse().map((o) => ({ ...o, receiptToken: orderReceiptToken(env, o.orderNumber) })) })
       }
 
-      // 5. /api/checkout.php
-      if (pathname === '/api/checkout.php') {
+      // 5. /api/checkout
+      if (pathname === '/api/checkout') {
         if (req.method !== 'POST') return sendJson(res, { error: 'Method not allowed' }, 405)
         const user = getSessionUser(req, db)
         const body = await readJson(req)
@@ -832,8 +832,8 @@ export function createLocalApiMiddleware(env) {
         return sendJson(res, { error: 'Unknown checkout action.' }, 400)
       }
 
-      // 6. /api/whatsapp-webhook.php
-      if (pathname === '/api/whatsapp-webhook.php') {
+      // 6. /api/whatsapp-webhook
+      if (pathname === '/api/whatsapp-webhook') {
         if (req.method === 'GET') {
           const reqUrl = new URL(req.url, 'http://localhost')
           const mode = reqUrl.searchParams.get('hub.mode') || reqUrl.searchParams.get('hub_mode') || ''
@@ -897,8 +897,8 @@ export function createLocalApiMiddleware(env) {
         return sendJson(res, { ok: true, handled })
       }
 
-      // 7. /api/admin.php
-      if (pathname === '/api/admin.php') {
+      // 7. /api/admin
+      if (pathname === '/api/admin') {
         const user = getSessionUser(req, db)
         if (!user || user.role !== 'admin') return sendJson(res, { error: 'Admin access required.' }, 403)
         if (req.method === 'GET') {
@@ -927,8 +927,8 @@ export function createLocalApiMiddleware(env) {
               razorpay: Boolean((env.RAZORPAY_KEY_ID || '').trim() && (env.RAZORPAY_KEY_SECRET || '').trim()),
               shiprocket: Boolean((env.SHIPROCKET_EMAIL || '').trim() && (env.SHIPROCKET_PASSWORD || '').trim()),
               whatsapp: isWhatsAppConfigured(env),
-              whatsappSent: whatsAppUsage(env).sent,
-              whatsappLimit: whatsAppUsage(env).limit,
+              whatsappSent: (await whatsAppUsage(env)).sent,
+              whatsappLimit: (await whatsAppUsage(env)).limit,
               ownerWhatsApp: (env.OWNER_WHATSAPP_NUMBER || '917558888422').trim(),
               email: isEmailConfigured(env),
             },
@@ -1128,8 +1128,8 @@ export function createLocalApiMiddleware(env) {
         return sendJson(res, { error: 'Unknown admin action.' }, 400)
       }
 
-      // Verified buyer snack reviews (/api/reviews.php)
-      if (pathname === '/api/reviews.php') {
+      // Verified buyer snack reviews (/api/reviews)
+      if (pathname === '/api/reviews') {
         if (!Array.isArray(db.reviews)) db.reviews = []
         const user = getSessionUser(req, db)
         const resolveParentId = (rawId) => {

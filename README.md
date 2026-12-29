@@ -30,8 +30,9 @@ becomes a normal product everywhere: pantry, table, hamper, cart and search data
 
 ## Before going live
 
-- Set `og:image` in `index.html` to the full address, for example `https://your-domain/img/brand/share.jpg`.
-- The site is static. Upload everything in `dist/` to any host.
+- The live site is a Node.js app (`server.js`, `server/live`) with MySQL. Every push to `main` deploys it.
+- Steps for Hostinger: `docs/HOSTINGER-DEPLOY.md`.
+- `npm run dev` uses `server/local-api.js` with a file database instead. Keep both in step.
 
 ## Images
 

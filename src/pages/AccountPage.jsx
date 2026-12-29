@@ -33,7 +33,7 @@ export function AccountPage() {
 
   const loadOrders = () => {
     setOrdersLoading(true)
-    fetch('/api/orders.php', { credentials: 'same-origin' })
+    fetch('/api/orders', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : { orders: [] }))
       .then((d) => setOrders(d.orders || []))
       .catch(() => setOrders([]))

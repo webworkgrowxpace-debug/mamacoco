@@ -7,7 +7,7 @@ import { Link } from '../lib/router'
 import { isValidPincode } from '../lib/shipping'
 
 async function adminPost(payload) {
-  const res = await fetch('/api/admin.php', {
+  const res = await fetch('/api/admin', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
@@ -53,7 +53,7 @@ export function AdminPage() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/admin.php', { credentials: 'same-origin' })
+      const res = await fetch('/api/admin', { credentials: 'same-origin' })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || 'Could not load admin dashboard.')
       setData(json)
@@ -85,7 +85,7 @@ export function AdminPage() {
     const query = new URLSearchParams({ view: 'orders', status: orderFilter, q: orderSearch.trim() }).toString()
     orderQueryRef.current = query
     try {
-      const res = await fetch(`/api/admin.php?${query}${before ? `&before=${before}` : ''}`, { credentials: 'same-origin' })
+      const res = await fetch(`/api/admin?${query}${before ? `&before=${before}` : ''}`, { credentials: 'same-origin' })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || 'Could not load orders.')
       if (orderQueryRef.current !== query) return // an older search answered late
@@ -248,7 +248,7 @@ export function AdminPage() {
     if (!isValidPincode(testPin)) { setTestResult({ error: 'Enter a valid 6-digit PIN.' }); return }
     setTestResult({ loading: true })
     try {
-      const res = await fetch('/api/shipping-rate.php', {
+      const res = await fetch('/api/shipping-rate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ deliveryPostcode: testPin, items: [{ sku: testSku, qty: Number(testQty) || 1 }], cod: false }),
@@ -490,7 +490,7 @@ export function AdminPage() {
                 <div className="mc-int-item"><strong>WhatsApp messages this month</strong><span className={`mc-pill ${data.integrations.whatsappSent < data.integrations.whatsappLimit ? 'mc-pill-ok' : ''}`}>{data.integrations.whatsappSent} / {data.integrations.whatsappLimit}</span></div>
                 <div className="mc-int-item"><strong>Customer Email (SMTP)</strong><span className={`mc-pill ${data.integrations.email ? 'mc-pill-ok' : ''}`}>{data.integrations.email ? 'Configured' : 'Not set'}</span></div>
               </div>
-              <p className="fine">WhatsApp Webhook: <code>{window.location.origin}/api/whatsapp-webhook.php</code> · Razorpay Webhook: <code>{window.location.origin}/api/razorpay-webhook.php</code></p>
+              <p className="fine">WhatsApp Webhook: <code>{window.location.origin}/api/whatsapp-webhook</code> · Razorpay Webhook: <code>{window.location.origin}/api/razorpay-webhook</code></p>
             </div>
           )}
           <div className="mc-grid-2">

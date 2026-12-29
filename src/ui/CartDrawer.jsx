@@ -36,7 +36,7 @@ function cleanPhone(v) {
 async function confirmPayment(payload) {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      const res = await fetch('/api/checkout.php', {
+      const res = await fetch('/api/checkout', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -139,7 +139,7 @@ export function CartDrawer() {
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch('/api/shipping-rate.php', {
+        const res = await fetch('/api/shipping-rate', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -258,7 +258,7 @@ export function CartDrawer() {
       }
 
       if (effectiveMode === 'cod') {
-        const res = await fetch('/api/checkout.php', {
+        const res = await fetch('/api/checkout', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -270,7 +270,7 @@ export function CartDrawer() {
         return
       }
 
-      const res = await fetch('/api/checkout.php', {
+      const res = await fetch('/api/checkout', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
