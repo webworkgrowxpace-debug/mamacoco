@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { byId, categoryLabel, products, sizesOf } from '../data/products'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { byId as staticById, categoryLabel, products, sizesOf } from '../data/products'
 import { site } from '../data/site'
 import { ingredients, seven } from '../data/story'
+import { useCatalog } from '../lib/catalogStore'
 import { gsap, isCalm } from '../lib/motion'
 import { askAboutUrl, rupees } from '../lib/order'
+import { buildSnackWhatsAppShareUrl, copyText, shareSnack, snackShareUrl } from '../lib/share'
 import { useCart } from '../lib/cart'
 import { Sheet } from './Sheet'
 import { Pack, Bit } from './Pack'
@@ -11,13 +13,17 @@ import { Buy } from './Buy'
 import { Fit } from './Fit'
 import { Note } from './Note'
 import { EggMark, Icon, VegMark } from './Icon'
+import { ProductReviews } from './ProductReviews'
 
 /** Full product view: the pack in its own colour world, tilting under the pointer. */
-export function Snack({ id, open, close }) {
-  const product = id ? byId[id] : null
+export function Snack({ id, focusReviews = false, open, close }) {
+  const { byId } = useCatalog()
+  const base = id ? staticById[id] : null
+  const live = id ? byId(id) : null
+  const product = base ? { ...base, ...(live || {}), pack: live?.pack || base.pack } : null
   return (
     <Sheet open={!!product} onClose={close} className="snack" label={product?.name ?? 'Snack'}>
-      {product && <SnackBody key={product.id} product={product} open={open} close={close} />}
+      {product && <SnackBody key={product.id} product={product} baseProduct={base} focusReviews={focusReviews} open={open} close={close} />}
     </Sheet>
   )
 }
@@ -25,20 +31,76 @@ export function Snack({ id, open, close }) {
 // Only what the name, the pack line or the catalogue's ingredient list says.
 const tasteOf = (id) => (id === 'signature-7' ? seven : ingredients.filter((i) => i.in.includes(id) || i.also?.includes(id)).map((i) => ({ ...i, name: i.label })))
 
-function SnackBody({ product, open, close }) {
+/** Allergens, storage and nutrition of the chosen size, from data/labels.js. */
+function LabelFacts({ item }) {
+  const lines = [['Allergens', item.allergens && `Contains: ${item.allergens}`], ['How to use', item.howTo], ['Storage', item.storage], ['Best before', item.bestBefore]].filter(([, text]) => text)
+  return (
+    <>
+      {lines.map(([term, text]) => <p className="snack-made" key={term}><b>{term}</b> {text.replace(/\.$/, '')}.</p>)}
+      {item.claims && <p className="snack-made"><b>On the label</b> {item.claims.join(' · ')}</p>}
+      {item.nutrition && (
+        <details className="snack-facts">
+          <summary>Nutrition, per {item.nutrition.per}</summary>
+          <table>
+            <tbody>{item.nutrition.rows.map(([name, amount]) => <tr key={name}><th scope="row">{name}</th><td>{amount}</td></tr>)}</tbody>
+          </table>
+        </details>
+      )}
+      {item.label && <a className="snack-label" href={`/img/labels/${item.label}.webp`} target="_blank" rel="noreferrer">View the printed label <Icon name="out" size={14} /></a>}
+    </>
+  )
+}
+
+function SnackBody({ product, baseProduct, focusReviews, open, close }) {
+  const { byId } = useCatalog()
   const stage = useRef(null)
-  const sizes = sizesOf(product)
-  const [size, setSize] = useState(product) // the same snack in another pack
+  const [copied, setCopied] = useState(false)
+  const sizes = useMemo(
+    () => sizesOf(baseProduct).map((s) => {
+      const live = byId(s.id)
+      return live ? { ...s, ...live, pack: live.pack || s.pack } : s
+    }),
+    [baseProduct, byId],
+  )
+  const [sizeId, setSizeId] = useState(product.id) // the same snack in another pack
+  const size = sizes.find((s) => s.id === sizeId) || sizes[0]
   const tiny = size.pack !== product.pack && size.pack.w < 500 // a low-resolution photo of this size
   const { setOpen, count, landed, pulse } = useCart()
   const taste = tasteOf(product.id)
-  const at = products.indexOf(product)
+  const at = products.findIndex((p) => p.id === baseProduct.id)
   const next = products[(at + 1) % products.length]
   const prev = products[(at - 1 + products.length) % products.length]
 
+  const waShareUrl = buildSnackWhatsAppShareUrl(product, size, sizes)
+
+  const copyShareLink = async () => {
+    await copyText(snackShareUrl(baseProduct))
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2400)
+  }
+
+  const handleNativeShare = async () => {
+    const res = await shareSnack(product, baseProduct, size, sizes)
+    if (res.mode === 'copied') {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2400)
+    }
+  }
+
+  useEffect(() => {
+    if (!focusReviews) return
+    const timer = window.setTimeout(() => {
+      const sheetEl = stage.current?.closest('.sheet')
+      const target = sheetEl?.querySelector('#reviews')
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [focusReviews])
+
   useEffect(() => {
     const el = stage.current
-    el.closest('dialog').scrollTop = 0
+    const sheetEl = el.closest('.sheet')
+    if (sheetEl) sheetEl.scrollTop = 0
     if (isCalm()) return
     const pack = el.querySelector('.snack-pack')
     const bits = el.querySelectorAll('.bit')
@@ -78,15 +140,35 @@ function SnackBody({ product, open, close }) {
           <div>
             <dt>Pack</dt>
             <dd>{sizes.length > 1
-              ? <span className="sizes" role="group" aria-label="Pack size">{sizes.map((s) => <button type="button" key={s.id} aria-pressed={s === size} onClick={() => setSize(s)}>{s.weight}</button>)}</span>
+              ? <span className="sizes" role="group" aria-label="Pack size">{sizes.map((s) => <button type="button" key={s.id} className={s.inStock === false ? 'is-oos' : ''} aria-pressed={s.id === size.id} onClick={() => setSizeId(s.id)}>{s.weight}</button>)}</span>
               : product.weight}</dd>
           </div>
-          <div><dt>Price</dt><dd aria-live="polite">{size.price ? rupees(size.price) : 'On WhatsApp'}</dd></div>
+          <div>
+            <dt>Price</dt>
+            <dd aria-live="polite">
+              {size.price ? rupees(size.price) : 'On WhatsApp'}
+              {size.inStock === false && <span className="mc-pill mc-pill-oos snack-oos-pill">Out of stock</span>}
+            </dd>
+          </div>
           <div><dt>Shelf</dt><dd>{categoryLabel(product.category)}</dd></div>
         </dl>
         <div className="snack-act">
           <Buy key={size.id} product={size} className="big" />
           {count > 0 && <button type="button" className="btn line" data-box onClick={() => { close(); setOpen(true) }}><span>See your {site.box}</span><b key={pulse?.n ?? 0} className={pulse ? 'tally bump' : 'tally'}>{landed}</b></button>}
+        </div>
+        <div className="snack-share" role="group" aria-label="Share this snack">
+          <span className="snack-share-label">Share</span>
+          <button type="button" className="mc-share-btn" onClick={handleNativeShare}>
+            <Icon name="share" size={15} />
+            <span>Share snack</span>
+          </button>
+          <a className="mc-share-btn mc-share-btn-wa" href={waShareUrl} target="_blank" rel="noreferrer">
+            <span>WhatsApp</span>
+          </a>
+          <button type="button" className={`mc-share-btn ${copied ? 'is-copied' : ''}`} onClick={copyShareLink}>
+            <Icon name={copied ? 'check' : 'copy'} size={15} />
+            <span>{copied ? 'Link copied!' : 'Copy link'}</span>
+          </button>
         </div>
         {taste.length > 0 && (
           <div className="snack-taste">
@@ -97,7 +179,9 @@ function SnackBody({ product, open, close }) {
         {product.veg && <VegMark />}
         {product.egg && <EggMark />}
         {product.made && <p className="snack-made"><b>Ingredients</b> {product.made}.</p>}
-        <p className="fine">{product.made ? 'Allergens and storage' : 'Ingredients, allergens and storage'} are printed on the label. <a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
+        <LabelFacts item={size} />
+        <p className="fine">{!size.allergens && `${product.made ? 'Allergens and storage' : 'Ingredients, allergens and storage'} are printed on the label. `}<a href={askAboutUrl(product)} target="_blank" rel="noreferrer">Ask us anything on WhatsApp</a>.</p>
+        <ProductReviews key={product.id} product={baseProduct} onClose={close} />
         <div className="snack-turn">
           <button type="button" onClick={() => open(prev.id)}><Icon name="left" size={18} /><Pack product={prev} sizes="48px" alt="" /><span>{prev.name}</span></button>
           <button type="button" onClick={() => open(next.id)}><span>{next.name}</span><Pack product={next} sizes="48px" alt="" /><Icon name="right" size={18} /></button>

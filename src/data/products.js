@@ -9,12 +9,15 @@
 // bits: loose things floating near the pack. Only use what the label or the photo shows.
 // ground/ink: the colour world the snack lives in.
 
+import { defaultShippingForSnack } from '../lib/shipping.js'
+import { LABELS } from './labels.js'
+
 export const categories = [
   { id: 'cookies', label: 'Cookies' },
   { id: 'biscuits', label: 'Biscuits' },
   { id: 'choco', label: 'Choco treats' },
   { id: 'bars', label: 'Bars' },
-  { id: 'mixes', label: 'Mixes' },
+  { id: 'mixes', label: 'Mixes & ghee' },
 ]
 
 export const products = [
@@ -32,35 +35,6 @@ export const products = [
     pack: { file: 'mini-wheat-cookies', w: 625, h: 720 },
     ground: '#9db08c', ink: '#2a120a',
     bits: ['wheat', 'cookie-mini-a'],
-    shelf: 1,
-  },
-  {
-    id: 'homestyle-wheat-cookies',
-    name: 'Homestyle Wheat Cookies',
-    big: ['Home', 'style'],
-    category: 'cookies',
-    weight: '200g',
-    price: null,
-    line: 'Big, stacked wheat cookies. Made with jaggery.',
-    note: 'break one, hear it',
-    pack: { file: 'homestyle-wheat-cookies', w: 1041, h: 682 },
-    ground: '#5a2a16', ink: '#fff3dd',
-    bits: ['wheat'],
-    shelf: 1,
-  },
-  {
-    id: 'wheat-cookies',
-    veg: true,
-    name: 'Wheat Cookies',
-    big: ['Wheat', 'Cookies'],
-    category: 'cookies',
-    weight: '150g',
-    price: null,
-    line: 'The full-size one, dotted with dark chips.',
-    note: 'two with tea. fine, three.',
-    pack: { file: 'wheat-cookies', w: 573, h: 695 },
-    ground: '#ffb21a', ink: '#2a120a',
-    bits: ['choc-chunk', 'wheat'],
     shelf: 1,
   },
   {
@@ -184,7 +158,7 @@ export const products = [
     made: 'Milk compound, roasted almonds, cashew nuts, pistachio, dried blueberries, dried cranberries',
     line: 'The dark one, with nuts and dry fruits.',
     note: 'gone before the bus comes',
-    pack: { file: 'dark-confection', w: 1100, h: 611 },
+    pack: { file: 'dark-confection', w: 1100, h: 488 },
     ground: '#9db08c', ink: '#2a120a',
     bits: ['almond-a', 'choc-chunk', 'cranberry'],
     shelf: 0.5,
@@ -200,7 +174,7 @@ export const products = [
     made: 'Milk compound, roasted almonds, cashew nuts, pistachio, dried blueberries, dried cranberries',
     line: 'The milky one, with nuts and dry fruits.',
     note: 'small one for now, big one for later',
-    pack: { file: 'milky-confection', w: 846, h: 456 },
+    pack: { file: 'milky-confection', w: 1064, h: 518 },
     ground: '#fff3dd', ink: '#2a120a',
     bits: ['cashew-a', 'pistachio', 'cranberry'],
     shelf: 0.5,
@@ -232,7 +206,7 @@ export const products = [
     made: 'Makhana, pistachio, cashew nuts, roasted almonds, fig, dates, butter, ghee',
     line: 'Made with makhana, nuts and dried fruits.',
     note: 'fits every school bag',
-    pack: { file: 'classic-granola-bar', w: 427, h: 857 },
+    pack: { file: 'classic-granola-bar', w: 465, h: 1000 },
     ground: '#fff3dd', ink: '#2a120a',
     bits: ['makhana-b', 'almond-a', 'fruit-b'],
     shelf: 1.08,
@@ -245,11 +219,11 @@ export const products = [
     category: 'mixes',
     weight: '800g',
     price: 1000,
-    sizes: [{ id: 'signature-7-250', weight: '250g', price: 313, pack: { file: 'signature-7-small', w: 304, h: 375 }, shelf: 0.72 }],
+    sizes: [{ id: 'signature-7-250', weight: '250g', price: 313, pack: { file: 'signature-7-small', w: 683, h: 867 }, shelf: 0.72 }],
     made: 'Roasted almonds, cashew nuts, pumpkin seeds, watermelon seeds, sunflower seeds, raisins, dried rose petals',
     line: 'Seven ingredients. One signature mix.',
     note: 'count them. we did.',
-    pack: { file: 'signature-7-large', w: 371, h: 698 },
+    pack: { file: 'signature-7-large', w: 487, h: 922 },
     ground: '#ffb21a', ink: '#2a120a',
     bits: ['rose', 'pumpkin-b', 'cashew-a'],
     shelf: 1.3,
@@ -262,8 +236,8 @@ export const products = [
     category: 'mixes',
     weight: '500g',
     price: 435,
-    sizes: [{ id: 'protein-mix-250', weight: '250g', price: 218 }],
-    made: 'Njavara rice, sooji wheat, horsegram, black sesame, almonds, cashew nuts, pumpkin seeds, watermelon seeds, sunflower seeds, coconut, palm jaggery, ghee',
+    sizes: [{ id: 'protein-mix-250', weight: '250g', price: 218, shelf: 0.88 }],
+    made: 'Njavara rice, sooji wheat, horsegram, black sesame, almonds, cashew nuts, pistachio, pumpkin seeds, watermelon seeds, sunflower seeds, coconut, palm jaggery, ghee',
     line: 'For everyday strength and wellness, says the jar.',
     note: 'first scoop of the day',
     pack: { file: 'protein-mix', w: 570, h: 832 },
@@ -271,12 +245,68 @@ export const products = [
     bits: ['almond-b', 'pumpkin-b', 'cashew-a'],
     shelf: 1.14,
   },
+  // No jar photo yet: these two show the front of the printed label.
+  {
+    id: 'traditional-protein-mix',
+    veg: true,
+    name: 'Traditional Protein Mix',
+    big: ['Traditional', 'Protein'],
+    category: 'mixes',
+    weight: '500g',
+    price: null,
+    sizes: [{ id: 'traditional-protein-mix-250', weight: '250g', price: null, pack: { file: 'traditional-protein-mix-250', w: 760, h: 806 }, shelf: 0.8 }],
+    made: 'Whole soybeans, cherupayar (green gram), kadala (chickpeas), muthira (horsegram), pottukadala (roasted gram), sooji wheat, Brazil nuts, macadamia, almonds, cashew nuts, walnut, sunflower seeds, pumpkin seeds, watermelon seeds, white sesame, dry dates, gond, ghee',
+    line: 'Pulses, nuts and seeds. Eighteen ingredients in one scoop.',
+    note: 'eighteen. we counted twice.',
+    pack: { file: 'traditional-protein-mix', w: 860, h: 947 },
+    ground: '#9db08c', ink: '#2a120a',
+    bits: ['almond-a', 'pumpkin-b', 'cashew-b'],
+    shelf: 0.95,
+  },
+  {
+    id: 'homemade-ghee',
+    name: 'Homemade Ghee',
+    big: ['Homemade', 'Ghee'],
+    category: 'mixes',
+    weight: '300g',
+    price: null,
+    made: 'Pure milk fat',
+    line: 'Prepared from milk, slowly cooked for its rich aroma and golden colour.',
+    note: 'on hot rice. trust us.',
+    pack: { file: 'homemade-ghee', w: 900, h: 710 },
+    ground: '#7e1f18', ink: '#fff3dd',
+    bits: [],
+    shelf: 0.8,
+  },
 ]
 
+// Attach shipping weight (g) & box dimensions (cm) + stock flag to every product and extra size.
+for (const p of products) {
+  Object.assign(p, LABELS[p.id])
+  p.inStock = p.inStock !== false
+  p.isActive = p.isActive !== false
+  p.shipping = p.shipping || defaultShippingForSnack(p.category, p.weight)
+  if (Array.isArray(p.sizes)) {
+    for (const s of p.sizes) {
+      s.inStock = s.inStock !== false
+      s.shipping = s.shipping || defaultShippingForSnack(p.category, s.weight)
+    }
+  }
+}
+
 // Other sizes can be bought too, but they live inside their snack: no shelf or page of their own.
-const sizes = products.flatMap((p) => (p.sizes ?? []).map((s) => ({ ...p, ...s, sizes: undefined, of: p.id })))
-export const byId = Object.fromEntries([...products, ...sizes].map((p) => [p.id, p]))
+const sizes = products.flatMap((p) => (p.sizes ?? []).map((s) => ({
+  ...p,
+  ...s,
+  ...LABELS[s.id],
+  sizes: undefined,
+  of: p.id,
+  shipping: s.shipping || defaultShippingForSnack(p.category, s.weight),
+  inStock: s.inStock !== false,
+})))
+export const ALL_SKUS = [...products, ...sizes]
+export const byId = Object.fromEntries(ALL_SKUS.map((p) => [p.id, p]))
 export const sizesOf = (p) => [p, ...(p.sizes ?? []).map((s) => byId[s.id])]
-/** Everything with a price and a photo of that very pack. */
-export const giftable = products.flatMap(sizesOf).filter((p) => p.price && (!p.of || p.pack !== byId[p.of].pack))
+/** Everything with a price that can be packed into a hamper. */
+export const giftable = products.flatMap(sizesOf).filter((p) => p.price)
 export const categoryLabel = (id) => categories.find((c) => c.id === id)?.label ?? ''

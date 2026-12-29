@@ -6,6 +6,9 @@ const paths = {
   left: 'M21 12H4M11 5l-7 7 7 7',
   bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   out: 'M7 17 18 6M9 6h9v9',
+  share: 'M15 5l5 5-5 5M20 10H9a5 5 0 0 0-5 5v4',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  check: 'M5 12.5 9.5 17 19 7.5',
 }
 
 export function Icon({ name, size = 20 }) {

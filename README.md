@@ -8,6 +8,13 @@ npm run preview  # look at the production build
 npm run lint
 ```
 
+## Setup on a new Windows laptop
+
+1. Right-click the ZIP, choose **Extract All**, and open the new folder.
+2. Double-click `setup.bat`. If a blue "Windows protected your PC" box opens, choose **More info**, then **Run anyway**.
+3. It checks Node.js, installs a copy for this project if it is missing or too old, installs the packages, and opens the project. The first time needs internet.
+4. Later, double-click `start.bat`.
+
 ## Where to change things
 
 | What | File |

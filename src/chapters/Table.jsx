@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { products } from '../data/products'
 import { bitSize } from '../data/story'
+import { useCatalog } from '../lib/catalogStore'
 import { isCalm, whileVisible } from '../lib/motion'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
@@ -18,13 +19,16 @@ const wrap = (i) => ((i % N) + N) % N
  * drag it, use the arrows, or use the keyboard. Plain CSS transforms, no 3D engine.
  */
 export function Table({ openSnack }) {
+  const { byId } = useCatalog()
   const [active, setActive] = useState(0)
   const root = useRef(null)
   const ring = useRef(null)
   const disc = useRef(null)
   const turn = useRef(null)
   const state = useRef({ angle: 0, target: 0, raf: 0, on: false, drag: null, moved: 0, w: 0, rx: 0, ry: 0, narrow: false })
-  const product = products[active]
+  const baseProduct = products[active]
+  const liveProduct = byId(baseProduct.id)
+  const product = liveProduct ? { ...baseProduct, ...liveProduct, pack: liveProduct.pack || baseProduct.pack } : baseProduct
 
   const place = useCallback((angle) => {
     const { rx, ry, narrow } = state.current

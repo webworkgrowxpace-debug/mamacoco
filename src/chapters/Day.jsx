@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { gsap, ScrollTrigger, useScene } from '../lib/motion'
 import { bitSize, day } from '../data/story'
-import { byId } from '../data/products'
+import { byId as staticById } from '../data/products'
+import { useCatalog } from '../lib/catalogStore'
 import { Bit, Pack } from '../ui/Pack'
 import { Buy, Price, Weight } from '../ui/Buy'
 import { Icon } from '../ui/Icon'
@@ -20,6 +21,7 @@ const label = ([h, m, ap]) => `${h}${m === '00' ? '' : `:${m}`} ${ap}`
 
 /** Chapter 4, second half: scrolling down walks sideways from breakfast to the midnight raid. */
 export function Day({ openSnack }) {
+  const { byId } = useCatalog()
   const clock = useRef(null)
   const jump = useRef(null)
 
@@ -102,7 +104,9 @@ export function Day({ openSnack }) {
         <div className="day-view">
           <div className="day-track">
             {day.map((d) => {
-              const p = byId[d.product]
+              const base = staticById[d.product]
+              const live = byId(d.product)
+              const p = live ? { ...base, ...live, pack: live.pack || base.pack } : base
               return (
                 <article className="day-panel" key={d.product} aria-label={p.name} style={{ '--panel-ink': d.ink }}>
                   <p className="day-say"><span>{d.say[0]}</span> <span>{d.say[1]}</span></p>

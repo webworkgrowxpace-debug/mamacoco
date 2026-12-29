@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { categories, products } from '../data/products'
 import { bitSize } from '../data/story'
+import { useCatalog } from '../lib/catalogStore'
 import { gsap, isCalm, settle, useScene } from '../lib/motion'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
@@ -23,6 +24,7 @@ const gone = {
 
 /** The shop: one real shelf per category, with the price labels on the shelf edge. */
 export function Pantry({ openSnack }) {
+  const { byId } = useCatalog()
   const [filter, setFilter] = useState('all')
   const shown = filter === 'all' ? categories : categories.filter((c) => c.id === filter)
   const shelves = useRef(null)
@@ -57,7 +59,10 @@ export function Pantry({ openSnack }) {
 
       <div ref={shelves} className={filter === 'all' ? 'shelves' : 'shelves solo'}>
         {shown.map((c) => {
-          const items = products.filter((p) => p.category === c.id)
+          const items = products
+            .filter((p) => p.category === c.id)
+            .map((p) => ({ ...p, ...(byId(p.id) || {}), pack: byId(p.id)?.pack || p.pack }))
+            .filter((p) => p.isActive !== false)
           return (
             <section className={`shelf s-${c.id}`} key={c.id} aria-label={c.label}>
               <p className="shelf-name" aria-hidden="true"><Fit>{c.label}</Fit></p>

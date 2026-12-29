@@ -1,6 +1,6 @@
 import { site } from '../data/site'
 
-export const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
+export const rupees = (n) => (n == null || Number.isNaN(Number(n)) ? '—' : `₹${Number(n).toLocaleString('en-IN')}`)
 
 export const whatsappUrl = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
 

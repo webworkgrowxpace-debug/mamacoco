@@ -1,30 +1,33 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
-/** Native modal dialog: focus trap, Escape and inert background come from the browser. */
+/** Accessible modal overlay sheet (uses z-index instead of top-layer showModal so Razorpay opens cleanly on top). */
 export function Sheet({ open, onClose, className = '', label, children }) {
-  const ref = useRef(null)
-
   useEffect(() => {
-    const d = ref.current
-    if (open && !d.open) {
-      d.showModal()
-      document.documentElement.classList.add('locked')
-    } else if (!open && d.open) {
-      d.close()
+    if (!open) return undefined
+    document.documentElement.classList.add('locked')
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.documentElement.classList.remove('locked')
+      window.removeEventListener('keydown', onKey)
     }
-    return () => { if (open) document.documentElement.classList.remove('locked') }
-  }, [open])
+  }, [open, onClose])
+
+  if (!open) return null
 
   return (
-    <dialog
-      ref={ref}
-      className={`sheet ${className}`}
-      aria-label={label}
-      onCancel={(e) => { e.preventDefault(); onClose() }}
-      onClose={() => { if (open) onClose() }}
-      onPointerDown={(e) => { if (e.target === ref.current) onClose() }}
+    <div
+      className={`sheet-backdrop sheet-backdrop-${className || 'default'}`}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      {children}
-    </dialog>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className={`sheet ${className}`}
+      >
+        {children}
+      </div>
+    </div>
   )
 }

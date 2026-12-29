@@ -39,8 +39,8 @@
 .s-choco ul { justify-content: flex-start; gap: 4vw; padding-left: 2vw; }
 .s-bars { --u: min(28vw, 54svh); }
 .s-bars ul { justify-content: flex-end; gap: 9vw; padding-right: 12vw; }
-.s-mixes { --u: min(27vw, 52svh); }
-.s-mixes ul { justify-content: center; gap: 14vw; }
+.s-mixes { --u: min(20vw, 44svh); }
+.s-mixes ul { justify-content: center; gap: 4vw; }
 .s-biscuits { --u: min(24vw, 46svh); }
 .s-choco { --u: min(20vw, 42svh); }
 

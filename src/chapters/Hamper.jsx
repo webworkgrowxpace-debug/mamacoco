@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { byId, giftable } from '../data/products'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { byId as staticById, products, sizesOf } from '../data/products'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
+import { useCatalog } from '../lib/catalogStore'
 import { gsap, isCalm } from '../lib/motion'
-import { rupees } from '../lib/order'
+import { askPriceUrl, rupees } from '../lib/order'
 import { packFor } from '../lib/pack'
 import { Fit } from '../ui/Fit'
 import { Mama, Pack } from '../ui/Pack'
@@ -11,7 +12,6 @@ import { Stepper } from '../ui/Buy'
 import { Icon } from '../ui/Icon'
 import './hamper.css'
 
-const cheapest = Math.min(...giftable.map((p) => p.price))
 const budgets = [300, 500, 1000]
 const ROOM = 9 // packs drawn in the box before it switches to "+n more"
 const TILT = [-6, 4, -2, 7, -5, 3, -4, 6, -1]
@@ -19,17 +19,52 @@ const TILT = [-6, 4, -2, 7, -5, 3, -4, 6, -1]
 /** Chapter 6: a box you fill yourself. Everything picked drops in and stays visible. */
 export function Hamper() {
   const { addHamper } = useCart()
+  const { byId } = useCatalog()
   const [packs, setPacks] = useState([]) // [{ id, key, mama }] in the order they were dropped in
   const [gift, setGift] = useState({ to: '', message: '' })
   const well = useRef(null)
   const serial = useRef(0)
   const dropped = useRef([])
 
+  const allPicks = useMemo(() => {
+    return products
+      .flatMap(sizesOf)
+      .map((base) => {
+        const live = byId(base.id) || base
+        return {
+          ...base,
+          ...live,
+          pack: live.pack || base.pack,
+          shelf: base.shelf ?? 1,
+        }
+      })
+      .filter((p) => p.isActive !== false)
+  }, [byId])
+
+  const pickById = useMemo(
+    () => Object.fromEntries(allPicks.map((p) => [p.id, p])),
+    [allPicks],
+  )
+
+  const getSku = (id) => pickById[id] || byId(id) || staticById[id]
+
+  const autoPackable = useMemo(
+    () => allPicks.filter((p) => p.price != null && p.price > 0 && p.inStock !== false),
+    [allPicks],
+  )
+
+  const cheapest = useMemo(
+    () => (autoPackable.length ? Math.min(...autoPackable.map((p) => p.price)) : Infinity),
+    [autoPackable],
+  )
+
   const qtyOf = (id) => packs.filter((p) => p.id === id).length
-  const total = packs.reduce((n, p) => n + byId[p.id].price, 0)
+  const total = packs.reduce((n, p) => n + (getSku(p.id)?.price ?? 0), 0)
   const visible = packs.slice(-ROOM)
 
   const drop = (id) => {
+    const sku = getSku(id)
+    if (!sku?.price || sku.inStock === false) return
     if (qtyOf(id) >= 20) return
     const key = ++serial.current
     dropped.current = [key]
@@ -38,9 +73,9 @@ export function Hamper() {
 
   // Mama fills the rest up to a budget. What you picked yourself stays, her own last try goes back.
   const mine = packs.filter((p) => !p.mama)
-  const spent = mine.reduce((n, p) => n + byId[p.id].price, 0)
+  const spent = mine.reduce((n, p) => n + (getSku(p.id)?.price ?? 0), 0)
   const letMama = (budget) => {
-    const fresh = packFor(budget, giftable, mine.map((p) => p.id), packs.filter((p) => p.mama).map((p) => p.id)).map((id) => ({ id, key: ++serial.current, mama: true }))
+    const fresh = packFor(budget, autoPackable, mine.map((p) => p.id), packs.filter((p) => p.mama).map((p) => p.id)).map((id) => ({ id, key: ++serial.current, mama: true }))
     dropped.current = fresh.map((p) => p.key)
     setPacks([...mine, ...fresh])
   }
@@ -78,7 +113,8 @@ export function Hamper() {
             <div className="gift-back" />
             <div className="gift-well" ref={well}>
               {visible.map((p, i) => {
-                const pr = byId[p.id]
+                const pr = getSku(p.id)
+                if (!pr) return null
                 const long = pr.pack.w > pr.pack.h * 1.6 // a wrapper lying down would vanish in the box, so it stands on end
                 const wide = (pr.shelf * pr.pack.w) / pr.pack.h
                 const gap = Math.min(27, 74 / (visible.length - 1 || 1)) // a few packs huddle in the middle
@@ -120,15 +156,38 @@ export function Hamper() {
             <p className="hand" aria-hidden="true">{packs.some((p) => p.mama) ? 'press again, she’ll change her mind' : 'or pick them yourself, below'}</p>
           </div>
           <ul className="picks">
-            {giftable.map((p) => {
+            {allPicks.map((p) => {
               const qty = qtyOf(p.id)
+              const outOfStock = p.inStock === false
               return (
                 <li key={p.id} className={qty ? 'on' : ''}>
                   <span className="pick-thumb"><Pack product={p} sizes="72px" alt="" /></span>
-                  <span className="pick-name">{p.name}<small>{p.weight}, {rupees(p.price)}{p.egg && ', has eggs'}</small></span>
-                  {qty
-                    ? <Stepper name={`${p.name} in the hamper`} qty={qty} onChange={(n) => (n > qty ? drop(p.id) : takeOut(p.id))} />
-                    : <button type="button" className="round small" onClick={() => drop(p.id)} aria-label={`Put ${p.name} in the hamper`}><Icon name="plus" size={18} /></button>}
+                  <span className="pick-name">
+                    {p.name}
+                    <small>
+                      {p.weight}, {p.price ? rupees(p.price) : 'Price on WhatsApp'}
+                      {p.egg && ', has eggs'}
+                      {outOfStock && ' · Out of stock'}
+                    </small>
+                  </span>
+                  {outOfStock ? (
+                    <span className="mc-pill">Sold out</span>
+                  ) : !p.price ? (
+                    <a
+                      className="round small"
+                      href={askPriceUrl(p)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Ask the price of ${p.name} on WhatsApp`}
+                      title="Ask the price on WhatsApp"
+                    >
+                      <Icon name="out" size={16} />
+                    </a>
+                  ) : qty ? (
+                    <Stepper name={`${p.name} in the hamper`} qty={qty} onChange={(n) => (n > qty ? drop(p.id) : takeOut(p.id))} />
+                  ) : (
+                    <button type="button" className="round small" onClick={() => drop(p.id)} aria-label={`Put ${p.name} in the hamper`}><Icon name="plus" size={18} /></button>
+                  )}
                 </li>
               )
             })}

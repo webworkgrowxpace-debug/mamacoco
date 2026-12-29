@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
+import { useCatalog } from '../lib/catalogStore'
 import { askPriceUrl, rupees } from '../lib/order'
 import { EggMark, Icon } from './Icon'
 
@@ -10,9 +11,16 @@ export function Price({ product }) {
 
 /** The weight, and the egg mark where the pack has one. `all` adds the other sizes it comes in. */
 export function Weight({ product, all = false }) {
+  const { byId } = useCatalog()
   return (
     <>
-      <span>{product.weight}{all && product.sizes?.map((s) => `, or ${s.weight} at ${rupees(s.price)}`)}</span>
+      <span>
+        {product.weight}
+        {all && product.sizes?.map((s) => {
+          const live = byId(s.id) || s
+          return live.price ? `, or ${live.weight} at ${rupees(live.price)}` : ''
+        })}
+      </span>
       {product.egg && <EggMark short />}
     </>
   )
@@ -41,6 +49,14 @@ export function Buy({ product, label = `Add to ${site.box}`, className = '' }) {
     box.current?.querySelector('button:last-of-type, .btn')?.focus({ preventScroll: true })
     setHadFocus(false)
   }, [hadFocus, qty])
+
+  if (product.inStock === false) {
+    return (
+      <span className={`btn is-oos ${className}`} aria-disabled="true">
+        <span>Sold out</span>
+      </span>
+    )
+  }
 
   if (!product.price) {
     return (

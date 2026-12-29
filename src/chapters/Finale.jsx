@@ -2,6 +2,7 @@ import { gsap, goTo, useScene } from '../lib/motion'
 import { site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { rupees, whatsappUrl } from '../lib/order'
+import { Link } from '../lib/router'
 import { Fit } from '../ui/Fit'
 import { Bit, Mama } from '../ui/Pack'
 import { Icon } from '../ui/Icon'
@@ -41,6 +42,7 @@ export function Finale() {
         <span className="foot-mark" role="img" aria-label="Mama Coco, homemade with love" />
         <address>{site.address.map((l) => <span key={l}>{l}</span>)}</address>
         <ul>
+          <li><Link to="/shop">Shop all snacks</Link></li>
           <li><a href="#pantry" onClick={follow}>The pantry</a></li>
           <li><a href="#seven" onClick={follow}>Signature 7</a></li>
           <li><a href="#hamper" onClick={follow}>Gift hamper</a></li>

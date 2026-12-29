@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { byId } from '../data/products'
 import { site } from '../data/site'
+import { useAuth } from '../lib/auth'
 import { useCart } from '../lib/cart'
+import { useCatalog } from '../lib/catalogStore'
 import { rupees } from '../lib/order'
 import { goTo } from '../lib/motion'
+import { Link, navigate } from '../lib/router'
 import { Mama } from './Pack'
 
 const links = [
+  ['/shop', 'Shop'],
   ['#pantry', 'The pantry'],
   ['#table', 'Spin the table'],
   ['#day', 'A day of snacks'],
@@ -14,23 +17,24 @@ const links = [
   ['#hamper', 'Gift hamper'],
 ]
 
-/** Navigation as the cocoa seal strip that hangs over every Mama Coco lid. */
-export function Strip() {
+export function Strip({ path = '/' }) {
   const { count, landed, total, setOpen, pulse, qtyOf } = useCart()
+  const { user, isAdmin } = useAuth()
+  const { byId } = useCatalog()
   const [pulled, setPulled] = useState(false)
   const [short, setShort] = useState(false)
   const [slip, setSlip] = useState(false)
   const root = useRef(null)
-  const kept = pulse && qtyOf(pulse.id) > 0 // it may have been taken out again while still in the air
+  const kept = pulse && qtyOf(pulse.id) > 0
+  const isHome = path === '/' || path === ''
 
   useEffect(() => {
-    const on = () => setShort(scrollY > innerHeight * 0.4)
+    const on = () => setShort(!isHome || scrollY > innerHeight * 0.4)
     on()
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
-  }, [])
+  }, [isHome])
 
-  // The packing slip peeks out for a moment each time a snack lands.
   useEffect(() => {
     if (!pulse) return
     setSlip(true)
@@ -40,18 +44,31 @@ export function Strip() {
 
   useEffect(() => {
     if (!pulled) return
-    const key = (e) => { if (e.key === 'Escape') { setPulled(false); root.current.querySelector('.strip-tab').focus() } }
-    const away = (e) => { if (!root.current.contains(e.target)) setPulled(false) }
+    const key = (e) => { if (e.key === 'Escape') { setPulled(false); root.current?.querySelector('.strip-tab')?.focus() } }
+    const away = (e) => { if (!root.current?.contains(e.target)) setPulled(false) }
     addEventListener('keydown', key)
     addEventListener('pointerdown', away)
     return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', away) }
   }, [pulled])
 
-  const follow = (e, hash) => { e.preventDefault(); setPulled(false); goTo(hash) }
+  const follow = (e, hash) => {
+    e.preventDefault()
+    setPulled(false)
+    if (!isHome) {
+      navigate('/')
+      setTimeout(() => goTo(hash), 80)
+    } else {
+      goTo(hash)
+    }
+  }
 
   return (
-    <header>
-      <a className="skip" href="#pantry" onClick={(e) => follow(e, '#pantry')}>Skip to the snacks</a>
+    <header className="no-print">
+      {isHome ? (
+        <a className="skip" href="#pantry" onClick={(e) => follow(e, '#pantry')}>Skip to the snacks</a>
+      ) : (
+        <a className="skip" href="#main-content">Skip to content</a>
+      )}
       <nav ref={root} className={`strip ${pulled ? 'pulled' : ''} ${short ? 'short' : ''}`} aria-label="Main">
         <button type="button" className="strip-tab" aria-expanded={pulled} aria-controls="strip-links" onClick={() => setPulled((v) => !v)}>
           <span className="strip-word" aria-hidden="true" />
@@ -59,20 +76,40 @@ export function Strip() {
           <span className="strip-cue">{pulled ? 'Close' : 'Menu'}</span>
         </button>
         <ul id="strip-links" className="strip-links" inert={!pulled}>
-          {links.map(([hash, label]) => (
-            <li key={hash}><a href={hash} onClick={(e) => follow(e, hash)}>{label}</a></li>
+          {!isHome && (
+            <li><Link to="/" onClick={() => setPulled(false)}>Home</Link></li>
+          )}
+          {links.map(([to, label]) => (
+            <li key={to}>
+              {to.startsWith('/') ? (
+                <Link to={to} aria-current={path === to ? 'page' : undefined} onClick={() => setPulled(false)}>{label}</Link>
+              ) : (
+                <a href={to} onClick={(e) => follow(e, to)}>{label}</a>
+              )}
+            </li>
           ))}
+          <li><Link to="/account" aria-current={path === '/account' ? 'page' : undefined} onClick={() => setPulled(false)}>{user ? 'My account' : 'Sign in'}</Link></li>
+          {isAdmin && <li><Link to="/admin" aria-current={path === '/admin' ? 'page' : undefined} onClick={() => setPulled(false)}>Admin</Link></li>}
         </ul>
       </nav>
       <div className="corner">
-        <a className="corner-shop" href="#pantry" onClick={(e) => follow(e, '#pantry')}>Shop</a>
-        <button type="button" className="corner-box" data-box onClick={() => setOpen(true)} aria-label={`Open your ${site.box}, ${count} ${count === 1 ? 'snack' : 'snacks'}${count ? `, ${rupees(total)}` : ''}`}>
-          <span>{site.box}</span>
-          <b key={pulse?.n ?? 0} className={pulse ? 'bump' : ''}>{landed}</b>
-        </button>
-        {pulse && (
+        {isAdmin && (
+          <Link className="corner-admin" to="/admin" aria-current={path === '/admin' ? 'page' : undefined}>Admin</Link>
+        )}
+        <Link className="corner-shop corner-hide-sm" to="/account" aria-current={path === '/account' ? 'page' : undefined} aria-label={user ? 'My account' : 'Sign in'}>
+          {user ? 'Account' : 'Sign in'}
+          {user && <i className="mc-online-dot" aria-hidden="true" />}
+        </Link>
+        <Link className="corner-shop" to="/shop" aria-current={path === '/shop' || path.startsWith('/snack/') ? 'page' : undefined}>Shop</Link>
+        {path !== '/admin' && (
+          <button type="button" className="corner-box" data-box onClick={() => setOpen(true)} aria-label={`Open your ${site.box}, ${count} ${count === 1 ? 'snack' : 'snacks'}${count ? `, ${rupees(total)}` : ''}`}>
+            <span>{site.box}</span>
+            <b key={pulse?.n ?? 0} className={pulse ? 'bump' : ''}>{landed}</b>
+          </button>
+        )}
+        {pulse && byId(pulse.id) && (
           <p className={`slip ${slip && kept ? 'show' : ''}`} aria-hidden="true">
-            <span>{byId[pulse.id].name}</span>
+            <span>{byId(pulse.id).name}</span>
             <b>{rupees(total)}</b>
           </p>
         )}
@@ -81,4 +118,3 @@ export function Strip() {
     </header>
   )
 }
-

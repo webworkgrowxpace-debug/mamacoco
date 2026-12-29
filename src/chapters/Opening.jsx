@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { gsap, goTo, isCalm, settle, useScene } from '../lib/motion'
+import { gsap, isCalm, settle, useScene } from '../lib/motion'
+import { Link } from '../lib/router'
 import { byId } from '../data/products'
 import { Fit } from '../ui/Fit'
 import { Bit, Mama, Pack } from '../ui/Pack'
@@ -199,7 +200,7 @@ export function Opening() {
         <div className="promise">
           <h1><span className="sr">Mama Coco. </span>Made with love. Devoured with joy.</h1>
           <p>Small-batch homemade treats, crafted for the moments worth sharing.</p>
-          <a className="btn" href="#pantry" onClick={(e) => { e.preventDefault(); goTo('#pantry') }}><span>Open the pantry</span><Icon name="right" size={18} /></a>
+          <Link className="btn" to="/shop"><span>Shop all snacks</span><Icon name="right" size={18} /></Link>
         </div>
 
         <div className="portal"><div className="room">
