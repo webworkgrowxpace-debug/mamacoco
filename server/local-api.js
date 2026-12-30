@@ -279,6 +279,43 @@ function setSessionCookie(db, userId) {
   return `${COOKIE_NAME}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}`
 }
 
+// Same rule as server/live/auth.js: a typed number opens an email account only in a browser that has used
+// the account's password, or after its password is given once.
+const isPhoneOnly = (u) => u.email.endsWith('@phone.mamacoco.in')
+const knownMark = (u) => `${u.id}.${crypto.createHmac('sha256', u.passwordHash).update(`known:${u.id}`).digest('hex')}`
+const knownCookie = (u) => `mamacoco_known=${knownMark(u)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}`
+const accountsNaming = (db, phone) => db.users.filter((u) => !u.verifiedPhone && !isPhoneOnly(u) && normalizePhone10(u.phone) === phone)
+function linkPhone(db, user, phone, otpAccount) {
+  if (otpAccount) {
+    for (const o of db.orders || []) if (o.userId === otpAccount.id) o.userId = user.id
+    for (const v of db.reviews || []) if (v.userId === otpAccount.id) v.userId = user.id
+    const list = ensureUserAddresses(user)
+    const start = list.reduce((m, a) => Math.max(m, a.id), 0)
+    ensureUserAddresses(otpAccount).forEach((a, i) => list.push({ ...a, id: start + i + 1, isDefault: a.isDefault && start === 0 }))
+    for (const [sid, id] of Object.entries(db.sessions || {})) if (id === otpAccount.id) delete db.sessions[sid]
+    db.users = db.users.filter((u) => u !== otpAccount)
+  }
+  user.verifiedPhone = phone
+}
+
+/** Without a WhatsApp token in .env the code is shown on the page instead (dev). */
+async function sendDevOtp(env, phone) {
+  const otp = String(crypto.randomInt(100000, 1000000))
+  const sent = await sendWhatsAppLoginOtp(env, phone, otp)
+  if (!sent.ok && !sent.unconfigured) return sent
+  devOtpStore.set(phone, { otpHash: hashPassword(otp), attempts: 0, expiresAt: Date.now() + 300_000 })
+  return { ok: true, dev: sent.ok ? {} : { devMode: true, devOtp: otp } }
+}
+function checkDevOtp(phone, code) {
+  const otp = String(code || '').replace(/\D/g, '')
+  if (!/^[6-9]\d{9}$/.test(phone) || otp.length !== 6) return { error: 'Enter a valid 10-digit number and 6-digit OTP.', status: 400 }
+  const rec = devOtpStore.get(phone)
+  if (!rec || Date.now() > rec.expiresAt) { devOtpStore.delete(phone); return { error: 'OTP expired or not found.', status: 400 } }
+  if (rec.attempts >= 5) return { error: 'Too many incorrect attempts. Please request a new OTP.', status: 429 }
+  if (!verifyPassword(otp, rec.otpHash)) { rec.attempts++; return { error: 'Incorrect OTP. Please try again.', status: 401 } }
+  return null
+}
+
 async function createRazorpayOrder(env, amountPaise, receipt, notes = {}) {
   const keyId = (env.RAZORPAY_KEY_ID || '').trim()
   const keySecret = (env.RAZORPAY_KEY_SECRET || '').trim()
@@ -481,7 +518,10 @@ export function createLocalApiMiddleware(env) {
 
       // 3. /api/auth
       if (pathname === '/api/auth') {
-        if (req.method === 'GET') return sendJson(res, { user: publicUser(getSessionUser(req, db)) })
+        if (req.method === 'GET') {
+          const me = getSessionUser(req, db)
+          return sendJson(res, { user: publicUser(me) }, 200, me && !isPhoneOnly(me) ? { 'Set-Cookie': knownCookie(me) } : {})
+        }
         if (req.method !== 'POST') return sendJson(res, { error: 'Method not allowed' }, 405)
 
         const body = await readJson(req)
@@ -500,7 +540,7 @@ export function createLocalApiMiddleware(env) {
           const email = String(body.email || '').trim().toLowerCase()
           const password = String(body.password || '')
           const fullName = String(body.fullName || '').trim()
-          const phone = String(body.phone || '').trim()
+          const phone = normalizePhone10(body.phone)
           const address = String(body.address || '').trim()
           const town = String(body.town || '').trim()
           const pin = String(body.pin || '').trim()
@@ -509,9 +549,24 @@ export function createLocalApiMiddleware(env) {
           if (fullName.length < 2) return sendJson(res, { error: 'Please enter your name.' }, 400)
           if (pin && !isValidPincode(pin)) return sendJson(res, { error: 'PIN code must be 6 digits.' }, 400)
           if (db.users.some((u) => u.email === email)) return sendJson(res, { error: 'An account with this email already exists.' }, 409)
+          if (!/^[6-9]\d{9}$/.test(phone)) return sendJson(res, { error: 'Please enter a valid 10-digit WhatsApp mobile number.' }, 400)
+          // The number is proven by OTP before the account exists, as in server/live/auth.js.
+          const otpAccount = db.users.find((u) => u.verifiedPhone === phone)
+          if (otpAccount && !isPhoneOnly(otpAccount)) return sendJson(res, { error: 'This WhatsApp number already has an account. Please sign in with WhatsApp OTP.' }, 409)
+          if (body.otp) {
+            const wrong = checkDevOtp(phone, body.otp)
+            if (wrong) return sendJson(res, { error: wrong.error }, wrong.status)
+          } else {
+            const slot = reserveOtp(phone, req.socket.remoteAddress)
+            if (slot.error) return sendJson(res, slot, 429)
+            const sent = await sendDevOtp(env, phone)
+            if (sent.ok) return sendJson(res, { needsOtp: true, phone, cooldownSeconds: OTP_GAP, expiresInSeconds: 300, ...sent.dev })
+            slot.undo()
+          }
           const user = { id: db.nextUserId++, email, passwordHash: hashPassword(password), role: 'customer', fullName, phone, address, town, pin, createdAt: new Date().toISOString() }
           db.users.push(user)
-          return sendJson(res, { user: publicUser(user) }, 201, { 'Set-Cookie': setSessionCookie(db, user.id) })
+          if (body.otp) { linkPhone(db, user, phone, otpAccount); devOtpStore.delete(phone) }
+          return sendJson(res, { user: publicUser(user) }, 201, { 'Set-Cookie': [setSessionCookie(db, user.id), knownCookie(user)] })
         }
 
         if (action === 'login') {
@@ -525,7 +580,7 @@ export function createLocalApiMiddleware(env) {
             return sendJson(res, { error: 'Incorrect email or password.' }, 401)
           }
           loginFails.delete(email)
-          return sendJson(res, { user: publicUser(user) }, 200, { 'Set-Cookie': setSessionCookie(db, user.id) })
+          return sendJson(res, { user: publicUser(user) }, 200, { 'Set-Cookie': [setSessionCookie(db, user.id), knownCookie(user)] })
         }
 
         if (action === 'send-whatsapp-otp') {
@@ -534,37 +589,38 @@ export function createLocalApiMiddleware(env) {
           const slot = reserveOtp(phone, req.socket.remoteAddress)
           if (slot.error) return sendJson(res, slot, 429)
 
-          const otp = String(crypto.randomInt(100000, 1000000))
-          const waRes = await sendWhatsAppLoginOtp(env, phone, otp)
-          const devMode = Boolean(!waRes.ok && waRes.unconfigured)
-          if (!waRes.ok && !waRes.unconfigured) { slot.undo(); return sendJson(res, { error: waRes.limitReached ? 'WhatsApp OTP is not available right now. Please sign in with email.' : 'Could not send the OTP on WhatsApp right now. Please try again or sign in with email.' }, 502) }
+          const waRes = await sendDevOtp(env, phone)
+          if (!waRes.ok) { slot.undo(); return sendJson(res, { error: waRes.limitReached ? 'WhatsApp OTP is not available right now. Please sign in with email.' : 'Could not send the OTP on WhatsApp right now. Please try again or sign in with email.' }, 502) }
 
-          devOtpStore.set(phone, { otpHash: hashPassword(otp), attempts: 0, expiresAt: Date.now() + 300_000 })
-          const isExistingUser = db.users.some((u) => u.verifiedPhone === phone)
-          return sendJson(res, { ok: true, phone, isExistingUser, cooldownSeconds: OTP_GAP, expiresInSeconds: 300, ...(devMode ? { devMode: true, devOtp: otp } : {}) })
+          const isExistingUser = db.users.some((u) => u.verifiedPhone === phone) || accountsNaming(db, phone).length > 0
+          return sendJson(res, { ok: true, phone, isExistingUser, cooldownSeconds: OTP_GAP, expiresInSeconds: 300, ...waRes.dev })
         }
 
         if (action === 'verify-whatsapp-otp') {
           const phone = normalizePhone10(body.phone)
-          const otp = String(body.otp || '').replace(/\D/g, '')
           const fullName = String(body.fullName || '').trim()
-          if (!/^[6-9]\d{9}$/.test(phone) || otp.length !== 6) return sendJson(res, { error: 'Enter a valid 10-digit number and 6-digit OTP.' }, 400)
+          const wrong = checkDevOtp(phone, body.otp)
+          if (wrong) return sendJson(res, { error: wrong.error }, wrong.status)
           const rec = devOtpStore.get(phone)
-          if (!rec || Date.now() > rec.expiresAt) { devOtpStore.delete(phone); return sendJson(res, { error: 'OTP expired or not found.' }, 400) }
-          if (rec.attempts >= 5) return sendJson(res, { error: 'Too many incorrect attempts. Please request a new OTP.' }, 429)
-          if (!verifyPassword(otp, rec.otpHash)) { rec.attempts++; return sendJson(res, { error: 'Incorrect OTP. Please try again.' }, 401) }
 
-          devOtpStore.delete(phone)
-          // A number merely typed into a profile never matches; only one proven by OTP does.
           let user = db.users.find((u) => u.verifiedPhone === phone)
+          if (!user || isPhoneOnly(user)) {
+            const named = accountsNaming(db, phone)
+            let own = named.find((u) => parseCookies(req).mamacoco_known === knownMark(u))
+            if (!own && body.password) {
+              own = named.find((u) => verifyPassword(String(body.password), u.passwordHash))
+              if (!own) { rec.attempts++; return sendJson(res, { error: 'That password is not right. Try again, or make a new account.' }, 401) }
+            }
+            if (own) { linkPhone(db, own, phone, user); user = own }
+            else if (!user && named.length > 0 && body.newAccount !== true) return sendJson(res, { needsPassword: true })
+          }
+          devOtpStore.delete(phone)
           if (!user) {
-            user = db.users.find((u) => u.role === 'admin' && normalizePhone10(u.phone) === phone) || db.users.find((u) => u.email === `wa_${phone}@phone.mamacoco.in`)
+            user = db.users.find((u) => u.email === `wa_${phone}@phone.mamacoco.in`)
             if (user) {
               user.verifiedPhone = phone
-              if (user.role !== 'admin') {
-                user.passwordHash = hashPassword(crypto.randomBytes(24).toString('hex'))
-                for (const [sid, id] of Object.entries(db.sessions || {})) if (id === user.id) delete db.sessions[sid]
-              }
+              user.passwordHash = hashPassword(crypto.randomBytes(24).toString('hex'))
+              for (const [sid, id] of Object.entries(db.sessions || {})) if (id === user.id) delete db.sessions[sid]
             }
           }
           if (!user) {

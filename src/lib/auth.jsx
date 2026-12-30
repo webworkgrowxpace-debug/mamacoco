@@ -35,8 +35,8 @@ export function AuthProvider({ children }) {
 
   const signup = useCallback(async (fields) => {
     const data = await postAuth({ action: 'signup', ...fields })
-    setUser(data.user)
-    return data.user
+    if (data.user) setUser(data.user)
+    return data
   }, [])
 
   const login = useCallback(async ({ email, password }) => {
@@ -47,10 +47,10 @@ export function AuthProvider({ children }) {
 
   const sendWhatsAppOtp = useCallback(async (phone) => postAuth({ action: 'send-whatsapp-otp', phone }), [])
 
-  const verifyWhatsAppOtp = useCallback(async ({ phone, otp, fullName }) => {
-    const data = await postAuth({ action: 'verify-whatsapp-otp', phone, otp, fullName })
-    setUser(data.user)
-    return data.user
+  const verifyWhatsAppOtp = useCallback(async (fields) => {
+    const data = await postAuth({ action: 'verify-whatsapp-otp', ...fields })
+    if (data.user) setUser(data.user)
+    return data
   }, [])
 
   const logout = useCallback(async () => {
