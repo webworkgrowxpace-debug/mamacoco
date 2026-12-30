@@ -17,6 +17,7 @@ async function postAuth(payload) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [emailCode, setEmailCode] = useState(false) // the shop can send codes by email
 
   const refresh = useCallback(async () => {
     try {
@@ -24,6 +25,7 @@ export function AuthProvider({ children }) {
       if (!res.ok) { setUser(null); return }
       const data = await res.json()
       setUser(data.user || null)
+      setEmailCode(Boolean(data.emailCode))
     } catch {
       setUser(null)
     } finally {
@@ -80,6 +82,7 @@ export function AuthProvider({ children }) {
     user,
     isAdmin: user?.role === 'admin',
     loading,
+    emailCode,
     signup,
     login,
     sendWhatsAppOtp,
@@ -89,7 +92,7 @@ export function AuthProvider({ children }) {
     deleteAddress,
     setDefaultAddress,
     refresh,
-  }), [user, loading, signup, login, sendWhatsAppOtp, verifyWhatsAppOtp, logout, saveAddress, deleteAddress, setDefaultAddress, refresh])
+  }), [user, loading, emailCode, signup, login, sendWhatsAppOtp, verifyWhatsAppOtp, logout, saveAddress, deleteAddress, setDefaultAddress, refresh])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

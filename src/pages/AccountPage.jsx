@@ -8,7 +8,7 @@ import { isValidPincode } from '../lib/shipping'
 const BLANK_ADDRESS = { id: null, label: 'Home', fullName: '', phone: '', address: '', town: '', state: 'Kerala', pin: '', isDefault: true }
 
 export function AccountPage() {
-  const { user, isAdmin, loading, signup, login, sendWhatsAppOtp, verifyWhatsAppOtp, logout, saveAddress, deleteAddress, setDefaultAddress } = useAuth()
+  const { user, isAdmin, loading, emailCode, signup, login, sendWhatsAppOtp, verifyWhatsAppOtp, logout, saveAddress, deleteAddress, setDefaultAddress } = useAuth()
   const [mode, setMode] = useState('whatsapp')
   const [form, setForm] = useState({ email: '', password: '', fullName: '', phone: '', address: '', town: '', pin: '' })
   const [otpPhone, setOtpPhone] = useState('')
@@ -20,6 +20,7 @@ export function AccountPage() {
   const [otpPassword, setOtpPassword] = useState('')
   const [signupOtp, setSignupOtp] = useState(null) // set once the sign-up code is sent
   const [signupCode, setSignupCode] = useState('')
+  const [verifyBy, setVerifyBy] = useState('whatsapp')
   const [cooldown, setCooldown] = useState(0)
   const [addressForm, setAddressForm] = useState(BLANK_ADDRESS)
   const [showAddrForm, setShowAddrForm] = useState(false)
@@ -75,6 +76,7 @@ export function AccountPage() {
 
   if (!user) {
     const recent = lastOrder()
+    const byWhatsApp = verifyBy === 'whatsapp' || !emailCode
     const requestOtp = async (e) => {
       e?.preventDefault()
       setError(null)
@@ -118,8 +120,8 @@ export function AccountPage() {
         if (mode === 'login') await login({ email: form.email, password: form.password })
         else {
           if (form.pin && !isValidPincode(form.pin)) throw new Error('Enter a valid 6-digit PIN code.')
-          if (!/^[6-9]\d{9}$/.test(form.phone)) throw new Error('Enter a valid 10-digit WhatsApp mobile number.')
-          if (signupOtp && signupCode.length !== 6) throw new Error('Enter the 6-digit OTP sent to your WhatsApp.')
+          if (!/^[6-9]\d{9}$/.test(form.phone) && (byWhatsApp || form.phone)) throw new Error('Enter a valid 10-digit WhatsApp mobile number.')
+          if (signupOtp && signupCode.length !== 6) throw new Error('Enter the 6-digit code we sent you.')
           await sendSignup(signupOtp ? signupCode : '')
         }
       } catch (err) { setError(err.message) }
@@ -127,7 +129,7 @@ export function AccountPage() {
     }
 
     const sendSignup = async (otp) => {
-      const res = await signup(otp ? { ...form, otp } : form)
+      const res = await signup({ ...form, verifyBy: byWhatsApp ? 'whatsapp' : 'email', ...(otp && { otp }) })
       if (!res.needsOtp) return
       setSignupOtp(res)
       setSignupCode('')
@@ -206,21 +208,22 @@ export function AccountPage() {
             </>
           ) : mode === 'signup' && signupOtp ? (
             <>
-              <h1>Confirm your number</h1>
+              <h1>Enter your code</h1>
               <form className="mc-form" onSubmit={submitAuth}>
                 <div className="mc-otp-banner">
-                  <span>OTP sent on WhatsApp to <strong>+91 {form.phone}</strong></span>
+                  <span>Code sent {byWhatsApp ? 'on WhatsApp' : 'by email'} to <strong>{signupOtp.sentTo}</strong></span>
                   <button type="button" className="mc-link" onClick={() => { setSignupOtp(null); setSignupCode(''); setError(null) }}>Change details</button>
                 </div>
-                {signupOtp.devOtp && <p className="mc-ok" role="status">Local dev preview (Meta token not in <code>.env</code>): Test OTP is <strong>{signupOtp.devOtp}</strong></p>}
+                {!byWhatsApp && <p className="fine">Not there? Look in your spam folder.</p>}
+                {signupOtp.devOtp && <p className="mc-ok" role="status">Local dev preview (not set up in <code>.env</code>): Test code is <strong>{signupOtp.devOtp}</strong></p>}
                 <label>
-                  6-digit WhatsApp OTP
+                  6-digit code
                   <input className="mc-otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="••••••" required value={signupCode} onChange={(e) => setSignupCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
                 </label>
                 {error && <p className="mc-err" role="alert">{error}</p>}
                 <div className="mc-actions">
                   <button type="submit" className="btn" disabled={busy}><span>{busy ? 'Please wait…' : 'Create account'}</span></button>
-                  <button type="button" className="btn line" disabled={busy || cooldown > 0} onClick={resendSignupOtp}><span>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}</span></button>
+                  <button type="button" className="btn line" disabled={busy || cooldown > 0} onClick={resendSignupOtp}><span>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}</span></button>
                 </div>
               </form>
             </>
@@ -233,11 +236,20 @@ export function AccountPage() {
                 <label>Password<input type="password" required minLength={6} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
                 {mode === 'signup' && (
                   <>
+                    {emailCode && (
+                      <div>
+                        <p className="fine">Where should we send your code?</p>
+                        <div className="mc-chips" role="group" aria-label="Where to send your code">
+                          <button type="button" className="mc-chip" aria-pressed={byWhatsApp} onClick={() => { setVerifyBy('whatsapp'); setError(null) }}>WhatsApp</button>
+                          <button type="button" className="mc-chip" aria-pressed={!byWhatsApp} onClick={() => { setVerifyBy('email'); setError(null) }}>Email</button>
+                        </div>
+                      </div>
+                    )}
                     <label>
-                      WhatsApp mobile number
+                      WhatsApp mobile number{byWhatsApp ? '' : ' (optional)'}
                       <div className="mc-phone-wrap">
                         <span>+91</span>
-                        <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="9876543210" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(-10) })} />
+                        <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="9876543210" required={byWhatsApp} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(-10) })} />
                       </div>
                     </label>
                     <div className="mc-row-2">
@@ -247,7 +259,7 @@ export function AccountPage() {
                   </>
                 )}
                 {error && <p className="mc-err" role="alert">{error}</p>}
-                <button type="submit" className="btn wide" disabled={busy}><span>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Send OTP on WhatsApp'}</span></button>
+                <button type="submit" className="btn wide" disabled={busy}><span>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : byWhatsApp ? 'Send code on WhatsApp' : 'Send code by email'}</span></button>
               </form>
             </>
           )}

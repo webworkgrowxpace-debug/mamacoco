@@ -2,6 +2,7 @@
 import crypto from 'node:crypto'
 import { Reply, checkPassword, clientIp, env, fail, hashPassword, hmac, isEmail, isHttps, isMobile, phone10, same, setting, sha256, text, whole } from './core.js'
 import { all, db, isDuplicate, one, run, withLock } from './db.js'
+import { isEmailConfigured, sendSignupCodeEmail } from '../mailer.js'
 import { sendWhatsAppLoginOtp } from '../whatsapp.js'
 
 const COOKIE = 'mamacoco_auth'
@@ -72,8 +73,8 @@ async function copyDefaultAddress(userId) {
  * Counts this OTP request, or answers with the wait. Counted before sending and under a lock,
  * so many requests sent together cannot slip past. Returns the rows to remove if sending fails.
  */
-function reserveOtp(phone, ip) {
-  const keys = [sha256(`otp-phone|${phone}`), sha256(`otp-ip|${ip}`)]
+function reserveOtp(to, ip) {
+  const keys = [sha256(`otp-phone|${to}`), sha256(`otp-ip|${ip}`)]
   return withLock('mamacoco_otp', 10, () => fail('Please try again in a moment.', 503), async (conn) => {
     const count = (key) => one(
       `SELECT COUNT(*) AS day_count, COALESCE(SUM(created_at > NOW() - INTERVAL 1 HOUR), 0) AS hour_count, TIMESTAMPDIFF(SECOND, MAX(created_at), NOW()) AS elapsed
@@ -82,7 +83,7 @@ function reserveOtp(phone, ip) {
     const theirs = await count(keys[1])
     const wait = mine.elapsed === null ? 0 : OTP_GAP - Number(mine.elapsed)
     if (wait > 0) fail(`Please wait ${wait}s before requesting another OTP.`, 429, { retryAfter: wait })
-    if (Number(mine.day_count) >= OTP_PER_DAY) fail('OTP limit for today reached for this number. Please try again tomorrow or sign in with email.', 429)
+    if (Number(mine.day_count) >= OTP_PER_DAY) fail('OTP limit for today reached. Please try again tomorrow or sign in with email.', 429)
     if (Number(mine.hour_count) >= OTP_PER_HOUR || Number(theirs.hour_count) >= OTP_PER_HOUR_IP) fail('Too many OTP requests. Please try again in an hour or sign in with email.', 429)
 
     await run('DELETE FROM login_attempts WHERE created_at < (NOW() - INTERVAL 1 DAY)', [], conn)
@@ -169,14 +170,17 @@ async function userForVerifiedPhone(req, phone, { fullName, password, newAccount
   return find()
 }
 
-/** Sends a fresh code. The caller decides what a failed send means. */
-async function sendOtp(req, phone) {
+// Codes sent by email are kept under a short fingerprint of the address, which can never equal a phone number.
+const emailKey = (email) => `e${sha256(email).slice(0, 14)}`
+
+/** Sends a fresh code by WhatsApp, or to an email address if one is given. The caller decides what a failed send means. */
+async function sendOtp(req, key, email = null) {
   await run('DELETE FROM whatsapp_otps WHERE created_at < (NOW() - INTERVAL 1 DAY)')
-  const reserved = await reserveOtp(phone, clientIp(req))
+  const reserved = await reserveOtp(key, clientIp(req))
   const otp = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0')
-  const sent = await sendWhatsAppLoginOtp(env, phone, otp)
+  const sent = email ? await sendSignupCodeEmail(env, email, otp) : await sendWhatsAppLoginOtp(env, key, otp)
   if (sent.ok) {
-    await run('INSERT INTO whatsapp_otps (phone, otp_hash, attempts, expires_at) VALUES (?, ?, 0, DATE_ADD(NOW(), INTERVAL 5 MINUTE))', [phone, await hashPassword(otp)])
+    await run('INSERT INTO whatsapp_otps (phone, otp_hash, attempts, expires_at) VALUES (?, ?, 0, DATE_ADD(NOW(), INTERVAL 5 MINUTE))', [key, await hashPassword(otp)])
   } else {
     await run('DELETE FROM login_attempts WHERE id IN (?, ?)', reserved)
     if (!sent.unconfigured) console.error('Mama Coco OTP:', sent.error)
@@ -185,15 +189,15 @@ async function sendOtp(req, phone) {
 }
 
 /** Answers with the reason if the code is wrong. The caller removes the code once it has done its job. */
-async function checkOtp(phone, code) {
+async function checkOtp(key, code) {
   const otp = text(code).replace(/\D/g, '')
-  if (!isMobile(phone) || otp.length !== 6) fail('Enter a valid 10-digit mobile number and 6-digit OTP.')
-  const record = await one('SELECT * FROM whatsapp_otps WHERE phone = ? AND expires_at > NOW() ORDER BY id DESC LIMIT 1', [phone])
+  if (otp.length !== 6) fail('Enter the 6-digit code.')
+  const record = await one('SELECT * FROM whatsapp_otps WHERE phone = ? AND expires_at > NOW() ORDER BY id DESC LIMIT 1', [key])
   if (!record) fail('OTP expired or not found. Please request a new OTP.')
   // Count the try before checking it, so guesses sent together still stop at 5.
   const counted = await run('UPDATE whatsapp_otps SET attempts = attempts + 1 WHERE id = ? AND attempts < 5', [record.id])
   if (counted.affectedRows !== 1) fail('Too many incorrect attempts. Please request a new OTP.', 429)
-  if (!await checkPassword(otp, record.otp_hash)) fail('Incorrect OTP. Please check WhatsApp and try again.', 401)
+  if (!await checkPassword(otp, record.otp_hash)) fail('Incorrect code. Please check the latest message and try again.', 401)
 }
 
 const actions = {
@@ -209,12 +213,13 @@ const actions = {
     const password = String(body.password ?? '')
     const [fullName, town, pin, address] = ['fullName', 'town', 'pin', 'address'].map((k) => text(body[k]))
     const phone = phone10(body.phone)
+    const byEmail = body.verifyBy === 'email' // the customer picks where the code goes; one of the two is enough
     if (!isEmail(email)) fail('Please enter a valid email address.')
     if (password.length < 6) fail('Password must be at least 6 characters.')
     if (password.length > 200) fail('One of these details is too long. Please shorten it.')
     if (fullName.length < 2) fail('Please enter your name.')
     if (pin && !/^[1-9]\d{5}$/.test(pin)) fail('PIN code must be 6 digits.')
-    if (!isMobile(phone)) fail('Please enter a valid 10-digit WhatsApp mobile number.')
+    if (!isMobile(phone) && !(byEmail && !phone)) fail('Please enter a valid 10-digit WhatsApp mobile number.')
     if (await one('SELECT id FROM users WHERE email = ?', [email])) fail('An account with this email already exists.', 409)
 
     const isAdmin = email === setting('ADMIN_EMAIL').toLowerCase()
@@ -225,16 +230,15 @@ const actions = {
     }
     if (fullName.length > 120 || town.length > 120 || address.length > 500) fail('One of these details is too long. Please shorten it.')
 
-    // The number must be proven before the account exists, so OTP sign-in opens this same account later.
-    const otpAccount = await one('SELECT * FROM users WHERE verified_phone = ? LIMIT 1', [phone])
+    // A number proven here lets OTP sign-in open this same account later. With email, a number is only noted.
+    const otpAccount = byEmail ? null : await one('SELECT * FROM users WHERE verified_phone = ? LIMIT 1', [phone])
     if (otpAccount && !isPhoneOnly(otpAccount)) fail('This WhatsApp number already has an account. Please sign in with WhatsApp OTP.', 409)
-    let proven = false
-    if (body.otp) {
-      await checkOtp(phone, body.otp)
-      proven = true
-    } else {
-      const sent = await sendOtp(req, phone)
-      if (sent.ok) return { needsOtp: true, phone, cooldownSeconds: OTP_GAP, expiresInSeconds: 300 }
+    const key = byEmail ? emailKey(email) : phone
+    if (body.otp) await checkOtp(key, body.otp)
+    else {
+      const sent = await sendOtp(req, key, byEmail ? email : null)
+      if (sent.ok) return { needsOtp: true, sentTo: byEmail ? email : `+91 ${phone}`, cooldownSeconds: OTP_GAP, expiresInSeconds: 300 }
+      if (byEmail) fail('We could not send the code by email right now. Please choose WhatsApp.', 502)
       // WhatsApp is down or its monthly limit is used up: do not turn the customer away.
       // The number stays unproven, so OTP sign-in will ask this account's password once.
     }
@@ -247,9 +251,9 @@ const actions = {
       if (isDuplicate(err)) fail('An account with this email already exists.', 409)
       throw err
     }
-    if (proven) {
-      await linkPhone({ id }, phone, otpAccount)
-      await run('DELETE FROM whatsapp_otps WHERE phone = ?', [phone])
+    if (body.otp) {
+      if (!byEmail) await linkPhone({ id }, phone, otpAccount)
+      await run('DELETE FROM whatsapp_otps WHERE phone = ?', [key])
     }
     await signIn(req, res, id)
     rememberBrowser(req, res, await one('SELECT * FROM users WHERE id = ?', [id]))
@@ -285,6 +289,7 @@ const actions = {
   async 'verify-whatsapp-otp'({ req, res, body }) {
     const phone = phone10(body.phone)
     const fullName = text(body.fullName).slice(0, 120)
+    if (!isMobile(phone)) fail('Please enter a valid 10-digit WhatsApp mobile number.')
     await checkOtp(phone, body.otp)
 
     const user = await userForVerifiedPhone(req, phone, { fullName, password: String(body.password ?? '').slice(0, 200), newAccount: body.newAccount === true })
@@ -323,7 +328,7 @@ export async function auth({ req, res, body }) {
   if (req.method === 'GET') {
     const me = await currentUser(req)
     if (me) rememberBrowser(req, res, me)
-    return { user: me ? await publicUser(me.id) : null }
+    return { user: me ? await publicUser(me.id) : null, emailCode: isEmailConfigured(env) }
   }
   if (req.method !== 'POST') fail('Method not allowed', 405)
   const action = text(body.action)

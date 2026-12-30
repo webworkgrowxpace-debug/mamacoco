@@ -117,6 +117,17 @@ function sendViaSmtp(env, toEmail, subject, htmlBody) {
   })
 }
 
+/** The 6-digit code that proves an email address when an account is created. */
+export async function sendSignupCodeEmail(env, email, code) {
+  if (!isEmailConfigured(env)) return { ok: false, unconfigured: true, error: 'Email is not configured.' }
+  return sendViaSmtp(env, email, `${code} is your Mama Coco code`, `<!doctype html><html><body style="margin:0;padding:24px;background:#fff3dd;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2a120a;">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border:2px solid #2a120a;border-radius:10px;padding:28px;">
+<h1 style="margin:0 0 10px;font-size:22px;">Your Mama Coco code</h1>
+<p style="margin:0 0 14px;font-size:32px;font-weight:700;letter-spacing:0.2em;">${code}</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#5a2a16;">Enter it on the website to create your account. It works for 5 minutes. If you did not ask for it, ignore this email.</p>
+</div></body></html>`)
+}
+
 export async function sendCustomerOrderEmail(env, order, orderUrl, event = 'confirmed', reviewLinks = []) {
   const email = String(order.email || '').trim()
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.toLowerCase().endsWith('@phone.mamacoco.in')) {

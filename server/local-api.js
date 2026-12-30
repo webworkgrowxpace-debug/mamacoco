@@ -7,7 +7,7 @@ import { ALL_SKUS } from '../src/data/products.js'
 import { calculateParcelMetrics, isValidPincode } from '../src/lib/shipping.js'
 import { fetchShiprocketRate, dispatchShiprocketPickup, trackShiprocketAwb } from './shiprocket.js'
 import { isWhatsAppConfigured, whatsAppUsage, sendOwnerOrderAlert, sendOwnerText, sendWhatsAppLoginOtp, sendCustomerOrderWhatsApp, buildDeliveredReviewWaUrl } from './whatsapp.js'
-import { isEmailConfigured, sendCustomerOrderEmail } from './mailer.js'
+import { isEmailConfigured, sendCustomerOrderEmail, sendSignupCodeEmail } from './mailer.js'
 
 const DB_PATH = 'data/local-db.json'
 const COOKIE_NAME = 'mamacoco_dev_sid'
@@ -299,16 +299,16 @@ function linkPhone(db, user, phone, otpAccount) {
 }
 
 /** Without a WhatsApp token in .env the code is shown on the page instead (dev). */
-async function sendDevOtp(env, phone) {
+async function sendDevOtp(env, phone, email = null) {
   const otp = String(crypto.randomInt(100000, 1000000))
-  const sent = await sendWhatsAppLoginOtp(env, phone, otp)
+  const sent = email ? await sendSignupCodeEmail(env, email, otp) : await sendWhatsAppLoginOtp(env, phone, otp)
   if (!sent.ok && !sent.unconfigured) return sent
   devOtpStore.set(phone, { otpHash: hashPassword(otp), attempts: 0, expiresAt: Date.now() + 300_000 })
   return { ok: true, dev: sent.ok ? {} : { devMode: true, devOtp: otp } }
 }
 function checkDevOtp(phone, code) {
   const otp = String(code || '').replace(/\D/g, '')
-  if (!/^[6-9]\d{9}$/.test(phone) || otp.length !== 6) return { error: 'Enter a valid 10-digit number and 6-digit OTP.', status: 400 }
+  if (otp.length !== 6) return { error: 'Enter the 6-digit code.', status: 400 }
   const rec = devOtpStore.get(phone)
   if (!rec || Date.now() > rec.expiresAt) { devOtpStore.delete(phone); return { error: 'OTP expired or not found.', status: 400 } }
   if (rec.attempts >= 5) return { error: 'Too many incorrect attempts. Please request a new OTP.', status: 429 }
@@ -520,7 +520,7 @@ export function createLocalApiMiddleware(env) {
       if (pathname === '/api/auth') {
         if (req.method === 'GET') {
           const me = getSessionUser(req, db)
-          return sendJson(res, { user: publicUser(me) }, 200, me && !isPhoneOnly(me) ? { 'Set-Cookie': knownCookie(me) } : {})
+          return sendJson(res, { user: publicUser(me), emailCode: true }, 200, me && !isPhoneOnly(me) ? { 'Set-Cookie': knownCookie(me) } : {})
         }
         if (req.method !== 'POST') return sendJson(res, { error: 'Method not allowed' }, 405)
 
@@ -549,23 +549,26 @@ export function createLocalApiMiddleware(env) {
           if (fullName.length < 2) return sendJson(res, { error: 'Please enter your name.' }, 400)
           if (pin && !isValidPincode(pin)) return sendJson(res, { error: 'PIN code must be 6 digits.' }, 400)
           if (db.users.some((u) => u.email === email)) return sendJson(res, { error: 'An account with this email already exists.' }, 409)
-          if (!/^[6-9]\d{9}$/.test(phone)) return sendJson(res, { error: 'Please enter a valid 10-digit WhatsApp mobile number.' }, 400)
-          // The number is proven by OTP before the account exists, as in server/live/auth.js.
-          const otpAccount = db.users.find((u) => u.verifiedPhone === phone)
+          const byEmail = body.verifyBy === 'email'
+          const key = byEmail ? email : phone
+          if (!/^[6-9]\d{9}$/.test(phone) && !(byEmail && !phone)) return sendJson(res, { error: 'Please enter a valid 10-digit WhatsApp mobile number.' }, 400)
+          // The number or the email is proven by a code before the account exists, as in server/live/auth.js.
+          const otpAccount = byEmail ? null : db.users.find((u) => u.verifiedPhone === phone)
           if (otpAccount && !isPhoneOnly(otpAccount)) return sendJson(res, { error: 'This WhatsApp number already has an account. Please sign in with WhatsApp OTP.' }, 409)
           if (body.otp) {
-            const wrong = checkDevOtp(phone, body.otp)
+            const wrong = checkDevOtp(key, body.otp)
             if (wrong) return sendJson(res, { error: wrong.error }, wrong.status)
           } else {
-            const slot = reserveOtp(phone, req.socket.remoteAddress)
+            const slot = reserveOtp(key, req.socket.remoteAddress)
             if (slot.error) return sendJson(res, slot, 429)
-            const sent = await sendDevOtp(env, phone)
-            if (sent.ok) return sendJson(res, { needsOtp: true, phone, cooldownSeconds: OTP_GAP, expiresInSeconds: 300, ...sent.dev })
+            const sent = await sendDevOtp(env, key, byEmail ? email : null)
+            if (sent.ok) return sendJson(res, { needsOtp: true, sentTo: byEmail ? email : `+91 ${phone}`, cooldownSeconds: OTP_GAP, expiresInSeconds: 300, ...sent.dev })
             slot.undo()
+            if (byEmail) return sendJson(res, { error: 'We could not send the code by email right now. Please choose WhatsApp.' }, 502)
           }
           const user = { id: db.nextUserId++, email, passwordHash: hashPassword(password), role: 'customer', fullName, phone, address, town, pin, createdAt: new Date().toISOString() }
           db.users.push(user)
-          if (body.otp) { linkPhone(db, user, phone, otpAccount); devOtpStore.delete(phone) }
+          if (body.otp) { if (!byEmail) linkPhone(db, user, phone, otpAccount); devOtpStore.delete(key) }
           return sendJson(res, { user: publicUser(user) }, 201, { 'Set-Cookie': [setSessionCookie(db, user.id), knownCookie(user)] })
         }
 
