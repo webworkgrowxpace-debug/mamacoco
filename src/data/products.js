@@ -143,10 +143,10 @@ export const products = [
     made: 'Roasted almonds, cashew nuts, pistachio, pumpkin seeds, watermelon seeds, sunflower seeds, fig, dates, ghee, dark chocolate',
     line: 'Small bites, big happiness.',
     note: 'seven. for now.',
-    pack: { file: 'choco-balls', w: 671, h: 608 },
+    pack: { file: 'choco-balls', w: 671, h: 953 },
     ground: '#ffb21a', ink: '#2a120a',
     bits: ['choc-chunk', 'splash'],
-    shelf: 0.82,
+    shelf: 1.02,
   },
   {
     id: 'dark-confection',
@@ -158,7 +158,7 @@ export const products = [
     made: 'Milk compound, roasted almonds, cashew nuts, pistachio, dried blueberries, dried cranberries',
     line: 'The dark one, with nuts and dry fruits.',
     note: 'gone before the bus comes',
-    pack: { file: 'dark-confection', w: 1100, h: 488 },
+    pack: { file: 'dark-confection', w: 1100, h: 483 },
     ground: '#9db08c', ink: '#2a120a',
     bits: ['almond-a', 'choc-chunk', 'cranberry'],
     shelf: 0.5,
@@ -236,7 +236,7 @@ export const products = [
     category: 'mixes',
     weight: '500g',
     price: 435,
-    sizes: [{ id: 'protein-mix-250', weight: '250g', price: 218, shelf: 0.88 }],
+    sizes: [{ id: 'protein-mix-250', weight: '250g', price: 218, pack: { file: 'protein-mix-250', w: 570, h: 718 }, shelf: 0.9 }],
     made: 'Njavara rice, sooji wheat, horsegram, black sesame, almonds, cashew nuts, pistachio, pumpkin seeds, watermelon seeds, sunflower seeds, coconut, palm jaggery, ghee',
     line: 'For everyday strength and wellness, says the jar.',
     note: 'first scoop of the day',
@@ -245,7 +245,7 @@ export const products = [
     bits: ['almond-b', 'pumpkin-b', 'cashew-a'],
     shelf: 1.14,
   },
-  // No jar photo yet: these two show the front of the printed label.
+  // No jar photo yet: Traditional Protein Mix shows the front of the printed label.
   {
     id: 'traditional-protein-mix',
     veg: true,
@@ -273,10 +273,10 @@ export const products = [
     made: 'Pure milk fat',
     line: 'Prepared from milk, slowly cooked for its rich aroma and golden colour.',
     note: 'on hot rice. trust us.',
-    pack: { file: 'homemade-ghee', w: 900, h: 710 },
+    pack: { file: 'homemade-ghee', w: 511, h: 743 },
     ground: '#7e1f18', ink: '#fff3dd',
     bits: [],
-    shelf: 0.8,
+    shelf: 1.02,
   },
 ]
 

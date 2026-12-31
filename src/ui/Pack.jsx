@@ -1,3 +1,6 @@
+// Browsers keep pack photos for a week. Raise this when a photo changes under the same name (also in index.html).
+const PHOTOS = 2
+
 /** Product cutout with a small and a full-size source. `w` is the CSS width it shows at. */
 export function Pack({ product, file, w, h, sizes = '40vw', eager = false, className = '', alt, style }) {
   const pack = product?.pack ?? { file, w, h }
@@ -5,8 +8,8 @@ export function Pack({ product, file, w, h, sizes = '40vw', eager = false, class
     <img
       className={`pack ${className}`}
       data-pack={product?.id}
-      src={`/img/packs/${pack.file}.webp`}
-      srcSet={`/img/packs/${pack.file}-sm.webp ${Math.max(260, Math.floor(pack.w / 2))}w, /img/packs/${pack.file}.webp ${pack.w}w`}
+      src={`/img/packs/${pack.file}.webp?v=${PHOTOS}`}
+      srcSet={`/img/packs/${pack.file}-sm.webp?v=${PHOTOS} ${Math.max(260, Math.floor(pack.w / 2))}w, /img/packs/${pack.file}.webp?v=${PHOTOS} ${pack.w}w`}
       sizes={sizes}
       width={pack.w}
       height={pack.h}
