@@ -1,6 +1,6 @@
-import { useRef } from 'react'
-import { gsap, ScrollTrigger, useScene } from '../lib/motion'
-import { bitSize, day } from '../data/story'
+import { useEffect, useRef } from 'react'
+import { gsap, ScrollTrigger, settle, useScene } from '../lib/motion'
+import { bitSize, day as wholeDay } from '../data/story'
 import { byId as staticById } from '../data/products'
 import { useCatalog } from '../lib/catalogStore'
 import { Bit, Pack } from '../ui/Pack'
@@ -8,19 +8,27 @@ import { Buy, Price, Weight } from '../ui/Buy'
 import { Icon } from '../ui/Icon'
 import './day.css'
 
-const N = day.length
-
-function clockAt(p) {
+function clockAt(day, p) {
   // p runs 0 to N-1 across the panels. Minutes are read off the panels themselves.
-  const i = Math.min(N - 2, Math.floor(p))
+  const i = Math.min(day.length - 2, Math.floor(p))
   const m = Math.round((day[i].at + (day[i + 1].at - day[i].at) * (p - i)) / 5) * 5
   const h = Math.floor(m / 60)
   return [h % 12 || 12, String(m % 60).padStart(2, '0'), h < 12 ? 'am' : 'pm']
 }
 const label = ([h, m, ap]) => `${h}${m === '00' ? '' : `:${m}`} ${ap}`
 
-/** Chapter 4, second half: scrolling down walks sideways from breakfast to the midnight raid. */
+/** Snacks that left the shop drop out of the day. A walk needs at least two stops. */
 export function Day({ openSnack }) {
+  const { byId } = useCatalog()
+  const day = wholeDay.filter((d) => byId(d.product)?.isActive !== false)
+  const key = day.map((d) => d.product).join()
+  useEffect(settle, [key])
+  return day.length > 1 ? <Walk key={key} day={day} openSnack={openSnack} /> : null
+}
+
+/** Chapter 4, second half: scrolling down walks sideways from breakfast to the midnight raid. */
+function Walk({ day, openSnack }) {
+  const N = day.length
   const { byId } = useCatalog()
   const clock = useRef(null)
   const jump = useRef(null)
@@ -37,7 +45,7 @@ export function Day({ openSnack }) {
       root.style.setProperty('--ink', t < 0.5 ? day[i].ink : day[i + 1].ink)
       root.style.setProperty('--p', (p / (N - 1)).toFixed(4))
       stops.forEach((b, n) => (n === Math.round(p) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')))
-      const [h, m, ap] = clockAt(p)
+      const [h, m, ap] = clockAt(day, p)
       const c = clock.current
       if (c.dataset.t !== `${h}${m}${ap}`) {
         c.dataset.t = `${h}${m}${ap}`
@@ -128,7 +136,7 @@ export function Day({ openSnack }) {
 
         <div className="day-foot">
           <ol className="day-stops" aria-label="Jump to a time of day">
-            {day.map((d, i) => <li key={d.at}><button type="button" onClick={() => jump.current?.(i)}>{label(clockAt(i))}</button></li>)}
+            {day.map((d, i) => <li key={d.at}><button type="button" onClick={() => jump.current?.(i)}>{label(clockAt(day, i))}</button></li>)}
           </ol>
           <p className="day-swipe hand" aria-hidden="true">swipe through the day <Icon name="right" size={16} /></p>
         </div>

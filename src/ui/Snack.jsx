@@ -20,7 +20,7 @@ export function Snack({ id, focusReviews = false, open, close }) {
   const { byId } = useCatalog()
   const base = id ? staticById[id] : null
   const live = id ? byId(id) : null
-  const product = base ? { ...base, ...(live || {}), pack: live?.pack || base.pack } : null
+  const product = base && live?.isActive !== false ? { ...base, ...(live || {}), pack: live?.pack || base.pack } : null
   return (
     <Sheet open={!!product} onClose={close} className="snack" label={product?.name ?? 'Snack'}>
       {product && <SnackBody key={product.id} product={product} baseProduct={base} focusReviews={focusReviews} open={open} close={close} />}
@@ -59,7 +59,7 @@ function SnackBody({ product, baseProduct, focusReviews, open, close }) {
     () => sizesOf(baseProduct).map((s) => {
       const live = byId(s.id)
       return live ? { ...s, ...live, pack: live.pack || s.pack } : s
-    }),
+    }).filter((s) => s.isActive !== false),
     [baseProduct, byId],
   )
   const [sizeId, setSizeId] = useState(product.id) // the same snack in another pack
@@ -67,9 +67,10 @@ function SnackBody({ product, baseProduct, focusReviews, open, close }) {
   const tiny = size.pack !== product.pack && size.pack.w < 500 // a low-resolution photo of this size
   const { setOpen, count, landed, pulse } = useCart()
   const taste = tasteOf(product.id)
-  const at = products.findIndex((p) => p.id === baseProduct.id)
-  const next = products[(at + 1) % products.length]
-  const prev = products[(at - 1 + products.length) % products.length]
+  const shown = products.filter((p) => byId(p.id)?.isActive !== false)
+  const at = shown.findIndex((p) => p.id === baseProduct.id)
+  const next = shown[(at + 1) % shown.length]
+  const prev = shown[(at - 1 + shown.length) % shown.length]
 
   const waShareUrl = buildSnackWhatsAppShareUrl(product, size, sizes)
 

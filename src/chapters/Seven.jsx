@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { gsap, useScene } from '../lib/motion'
+import { useEffect, useMemo, useState } from 'react'
+import { gsap, settle, useScene } from '../lib/motion'
 import { seven } from '../data/story'
 import { byId as staticById, sizesOf } from '../data/products'
 import { useCatalog } from '../lib/catalogStore'
@@ -10,14 +10,21 @@ import './seven.css'
 
 const staticJars = sizesOf(staticById['signature-7'])
 
-/** Chapter 5: the numeral counts to seven as each ingredient lands in the bowl. */
 export function Seven({ openSnack }) {
+  const { byId } = useCatalog()
+  const gone = byId('signature-7')?.isActive === false
+  useEffect(settle, [gone])
+  return gone ? null : <Bowl openSnack={openSnack} />
+}
+
+/** Chapter 5: the numeral counts to seven as each ingredient lands in the bowl. */
+function Bowl({ openSnack }) {
   const { byId } = useCatalog()
   const jars = useMemo(
     () => staticJars.map((j) => {
       const live = byId(j.id)
       return live ? { ...j, ...live, pack: live.pack || j.pack } : j
-    }),
+    }).filter((j) => j.isActive !== false),
     [byId],
   )
   const [sizeId, setSizeId] = useState(staticJars[0].id)

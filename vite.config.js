@@ -58,7 +58,7 @@ function injectSnackOg(html, cleanPath, baseUrl = '') {
     .replace('<head>', `<head>\n    ${og}\n`)
 }
 
-// Structured data + pre-rendered per-snack OG pages so WhatsApp/social previews always show the snack card.
+// Structured data (each snack's own is added in server/live/pages.js) + pre-rendered per-snack OG pages so WhatsApp/social previews always show the snack card.
 function structuredData() {
   const graph = [
     {
@@ -68,14 +68,6 @@ function structuredData() {
       address: site.address.join(', '),
       contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${site.whatsapp}` },
     },
-    ...products.filter((p) => p.price).map((p) => ({
-      '@type': 'Product',
-      name: p.name,
-      description: p.line,
-      size: p.weight,
-      brand: { '@type': 'Brand', name: 'Mama Coco' },
-      offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR' },
-    })),
   ]
   return {
     name: 'structured-data',

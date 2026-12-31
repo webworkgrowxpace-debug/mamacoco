@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { gsap, useScene } from '../lib/motion'
 import { ingredients } from '../data/story'
-import { byId } from '../data/products'
+import { byId as staticById } from '../data/products'
+import { useCatalog } from '../lib/catalogStore'
 import { Fit } from '../ui/Fit'
 import { Bit, Pack } from '../ui/Pack'
 import { Icon } from '../ui/Icon'
@@ -9,8 +10,10 @@ import './ingredients.css'
 
 /** Chapter 2: the ingredients float in, then lay themselves out and answer "what are you in?" */
 export function Ingredients({ openSnack }) {
+  const { byId } = useCatalog()
   const [picked, setPicked] = useState('oats')
   const item = ingredients.find((i) => i.id === picked)
+  const snacks = item.in.filter((id) => byId(id)?.isActive !== false)
 
   const root = useScene((q, { desk, calm, root }) => {
     if (calm) return
@@ -61,13 +64,13 @@ export function Ingredients({ openSnack }) {
         </div>
 
         <div className="ing-answer" aria-live="polite">
-          <p><b>{item.label}</b> {item.in.length > 1 ? 'went into these' : 'went into this'}</p>
+          <p><b>{item.label}</b> {snacks.length > 1 ? 'went into these' : snacks.length ? 'went into this' : 'is not in a snack right now'}</p>
           <ul>
-            {item.in.map((id) => (
+            {snacks.map((id) => (
               <li key={id}>
                 <button type="button" onClick={() => openSnack(id)}>
-                  <Pack product={byId[id]} sizes="80px" alt="" />
-                  <span>{byId[id].name}</span>
+                  <Pack product={staticById[id]} sizes="80px" alt="" />
+                  <span>{staticById[id].name}</span>
                   <Icon name="right" size={16} />
                 </button>
               </li>

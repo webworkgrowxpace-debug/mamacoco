@@ -300,7 +300,7 @@ export function ShopPage({ openSnack }) {
     () => HERO_PACKS.map((hp) => ({
       ...hp,
       product: byId(hp.id) || products.find((p) => p.id === hp.id),
-    })).filter((hp) => hp.product),
+    })).filter((hp) => hp.product && hp.product.isActive !== false),
     [byId],
   )
 

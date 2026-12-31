@@ -1,6 +1,7 @@
 import { gsap, goTo, useScene } from '../lib/motion'
 import { policies, site } from '../data/site'
 import { useCart } from '../lib/cart'
+import { useCatalog } from '../lib/catalogStore'
 import { rupees, whatsappUrl } from '../lib/order'
 import { Link } from '../lib/router'
 import { Fit } from '../ui/Fit'
@@ -10,6 +11,7 @@ import './finale.css'
 
 /** The last word, and the footer. */
 export function Finale() {
+  const { byId } = useCatalog()
   const { count, total, setOpen } = useCart()
   const root = useScene((q, { calm, root }) => {
     if (calm) return
@@ -44,7 +46,7 @@ export function Finale() {
         <ul>
           <li><Link to="/shop">Shop all snacks</Link></li>
           <li><a href="#pantry" onClick={follow}>The pantry</a></li>
-          <li><a href="#seven" onClick={follow}>Signature 7</a></li>
+          {byId('signature-7')?.isActive !== false && <li><a href="#seven" onClick={follow}>Signature 7</a></li>}
           <li><a href="#hamper" onClick={follow}>Gift hamper</a></li>
         </ul>
         <a className="btn" href={whatsappUrl('Hello Mama Coco!')} target="_blank" rel="noreferrer"><span>Say hello on WhatsApp</span><Icon name="out" size={16} /></a>

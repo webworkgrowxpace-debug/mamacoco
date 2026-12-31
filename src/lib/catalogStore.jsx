@@ -71,8 +71,8 @@ export function CatalogProvider({ children }) {
     return {
       skus,
       skuMap,
-      // A snack the owner has hidden stays in an old snackBox as out of stock, so it can be removed there.
-      byId: (id) => skuMap[id] || (isLive && STATIC_BY_ID[id] ? { ...STATIC_BY_ID[id], inStock: false } : STATIC_BY_ID[id]),
+      // A snack the owner has hidden or deleted leaves the shop, but stays in an old snackBox as out of stock, so it can be removed there.
+      byId: (id) => skuMap[id] || (isLive && STATIC_BY_ID[id] ? { ...STATIC_BY_ID[id], inStock: false, isActive: false } : STATIC_BY_ID[id]),
       shippingSettings,
       refreshCatalog,
     }

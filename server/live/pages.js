@@ -7,21 +7,35 @@ import { all, one } from './db.js'
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** What Google reads for product results: the photo, the live price and the stock. A snack without a price has none. */
+function productData(p, sizes, photos, url) {
+  const offers = sizes.filter((s) => s.price).map((s) => ({
+    '@type': 'Offer', name: `${p.name} ${s.weight_label}`, sku: s.sku, url, price: s.price, priceCurrency: 'INR',
+    availability: `https://schema.org/${s.in_stock ? 'InStock' : 'OutOfStock'}`, itemCondition: 'https://schema.org/NewCondition',
+  }))
+  if (!offers.length) return ''
+  const data = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.line || p.name, sku: p.sku, url, image: photos.map((f) => siteUrl() + f), brand: { '@type': 'Brand', name: 'Mama Coco' }, offers }
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+}
+
 async function snackCard(id, dist) {
-  const asked = await one('SELECT * FROM products WHERE sku = ?', [id])
+  const asked = await one('SELECT * FROM products WHERE sku = ? AND is_active = 1', [id])
   if (!asked) return null
   const parentId = asked.parent_id || asked.sku
   const p = parentId === id ? asked : await one('SELECT * FROM products WHERE sku = ?', [parentId]) || asked
-  const sizes = await all('SELECT weight_label, price FROM products WHERE sku = ? OR parent_id = ? ORDER BY sort_order ASC', [parentId, parentId])
+  const sizes = await all('SELECT sku, weight_label, price, in_stock FROM products WHERE (sku = ? OR parent_id = ?) AND is_active = 1 ORDER BY sort_order ASC', [parentId, parentId])
   const prices = sizes.map((s) => s.price).filter((n) => n !== null)
   const price = prices.length ? ` — ${prices.length > 1 ? 'from ' : ''}₹${Math.min(...prices).toLocaleString('en-IN')}` : ''
   const about = [p.line, p.made && `Made with: ${p.made}.`, p.veg ? '100% Vegetarian.' : p.egg && 'Contains eggs.', 'Homemade in Perumbavoor, Kerala. Order online (Razorpay / COD).'].filter(Boolean).join(' ')
   const photo = `/img/share/${parentId}.jpg`
+  const url = `${siteUrl()}/snack/${encodeURIComponent(parentId)}`
+  const photos = [`/img/packs/${parentId}.webp`, photo].filter((f) => existsSync(path.join(dist, f)))
   return {
+    data: productData(p, sizes, photos.length ? photos : ['/img/brand/share.jpg'], url),
     title: `${p.name}${price} (${sizes.map((s) => s.weight_label).join(' / ')}) · Mama Coco`,
     about: about.length > 280 ? `${about.slice(0, 277)}…` : about,
     image: siteUrl() + (existsSync(path.join(dist, photo)) ? photo : '/img/brand/share.jpg'),
-    url: `${siteUrl()}/snack/${encodeURIComponent(parentId)}`,
+    url,
   }
 }
 
@@ -82,7 +96,8 @@ export function pageRenderer(dist) {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${about}" />
-    <meta name="twitter:image" content="${image}" />`
+    <meta name="twitter:image" content="${image}" />
+    ${card.data}`
     const page = html
       .replace(/<title>[\s\S]*?<\/title>/i, '')
       .replace(/<meta\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>\s*/gi, '')

@@ -79,7 +79,7 @@ export function Strip({ path = '/' }) {
           {!isHome && (
             <li><Link to="/" onClick={() => setPulled(false)}>Home</Link></li>
           )}
-          {links.map(([to, label]) => (
+          {links.filter(([to]) => to !== '#seven' || byId('signature-7')?.isActive !== false).map(([to, label]) => (
             <li key={to}>
               {to.startsWith('/') ? (
                 <Link to={to} aria-current={path === to ? 'page' : undefined} onClick={() => setPulled(false)}>{label}</Link>

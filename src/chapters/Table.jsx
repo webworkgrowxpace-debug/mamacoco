@@ -10,16 +10,22 @@ import { Note } from '../ui/Note'
 import { Icon } from '../ui/Icon'
 import './table.css'
 
-const N = products.length
-const STEP = (Math.PI * 2) / N
-const wrap = (i) => ((i % N) + N) % N
+/** The table is laid again when a snack leaves the shop. */
+export function Table({ openSnack }) {
+  const { byId } = useCatalog()
+  const seated = products.filter((p) => byId(p.id)?.isActive !== false)
+  return seated.length ? <Turntable key={seated.map((p) => p.id).join()} products={seated} openSnack={openSnack} /> : null
+}
 
 /**
  * A round table seen from the chair. Every snack stands upright on a turntable:
  * drag it, use the arrows, or use the keyboard. Plain CSS transforms, no 3D engine.
  */
-export function Table({ openSnack }) {
+function Turntable({ products, openSnack }) {
   const { byId } = useCatalog()
+  const N = products.length
+  const STEP = (Math.PI * 2) / N
+  const wrap = useCallback((i) => ((i % N) + N) % N, [N])
   const [active, setActive] = useState(0)
   const root = useRef(null)
   const ring = useRef(null)
@@ -53,7 +59,7 @@ export function Table({ openSnack }) {
       seat.visibility = seen ? 'visible' : 'hidden'
     }
     disc.current.style.transform = `rotateX(var(--tilt)) rotateZ(${((angle * 180) / Math.PI).toFixed(2)}deg)`
-  }, [])
+  }, [N, STEP])
 
   // The disc and the places on it come from the same two radii, so nothing stands off the table.
   const measure = useCallback(() => {
@@ -98,7 +104,7 @@ export function Table({ openSnack }) {
     if (isCalm()) s.angle = s.target
     setActive(wrap(to))
     run()
-  }, [run])
+  }, [run, N, STEP, wrap])
 
   useEffect(() => {
     const s = state.current

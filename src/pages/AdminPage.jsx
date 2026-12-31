@@ -33,6 +33,7 @@ export function AdminPage() {
   const orderQueryRef = useRef('')
   const [drafts, setDrafts] = useState({})
   const [editingSku, setEditingSku] = useState(null)
+  const [askDelete, setAskDelete] = useState(false)
   const [settingsForm, setSettingsForm] = useState({ pickupPincode: '683550', packagingTareGrams: 60, freeShippingThreshold: 0, courierMode: 'cheapest', codEnabled: true })
   const [testSku, setTestSku] = useState('')
   const [testQty, setTestQty] = useState(1)
@@ -176,6 +177,24 @@ export function AdminPage() {
     finally { setSaving(false) }
   }
 
+  const openEditor = (sku) => { setAskDelete(false); setEditingSku(sku && structuredClone(sku)) }
+
+  // The first size stands for the snack itself, so deleting it takes the other sizes along.
+  const otherSizes = editingSku ? data.skus.filter((s) => s.of === editingSku.id) : []
+  const deleteName = editingSku && (editingSku.of ? `the ${editingSku.weight} size of ${editingSku.name}` : otherSizes.length ? `${editingSku.name} with all its sizes (${[editingSku, ...otherSizes].map((s) => s.weight).join(', ')})` : editingSku.name)
+
+  const deleteSku = async () => {
+    setSaving(true); setError(null)
+    try {
+      await adminPost({ action: 'delete-sku', id: editingSku.id })
+      openEditor(null)
+      await refreshCatalog()
+      await loadAdmin()
+      flash(`Deleted ${deleteName}.`)
+    } catch (err) { setAskDelete(false); setError(err.message) }
+    finally { setSaving(false) }
+  }
+
   const triggerReadyToPickup = async (order) => {
     setSaving(true); setError(null)
     try {
@@ -290,7 +309,7 @@ export function AdminPage() {
             <form className="mc-card mc-form" onSubmit={saveSingleSku}>
               <div className="mc-card-head">
                 <h2>Edit: {editingSku.name} ({editingSku.weight})</h2>
-                <button type="button" className="mc-mini" onClick={() => setEditingSku(null)}>Close</button>
+                <button type="button" className="mc-mini" onClick={() => openEditor(null)}>Close</button>
               </div>
               <div className="mc-row-2">
                 <label>Snack name<input required value={editingSku.name} onChange={(e) => setEditingSku({ ...editingSku, name: e.target.value })} /></label>
@@ -307,6 +326,22 @@ export function AdminPage() {
                 <span>In stock (available to order on the storefront)</span>
               </label>
               <button type="submit" className="btn" disabled={saving}><span>{saving ? 'Saving…' : 'Save snack details'}</span></button>
+              <div className="mc-delete">
+                {askDelete ? (
+                  <div role="alertdialog" aria-label="Confirm delete">
+                    <p><strong>Delete {deleteName}?</strong> This cannot be undone. Orders already placed stay as they are.</p>
+                    <div className="mc-actions">
+                      <button type="button" className="btn" disabled={saving} onClick={deleteSku}><span>{saving ? 'Deleting…' : 'Yes, delete'}</span></button>
+                      <button type="button" className="btn line" autoFocus disabled={saving} onClick={() => setAskDelete(false)}><span>Keep it</span></button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="fine">To stop selling it for a while, untick “In stock” and save.</p>
+                    <button type="button" className="mc-mini" disabled={saving} onClick={() => setAskDelete(true)}>Delete {editingSku.of ? `this ${editingSku.weight} size` : otherSizes.length ? 'this snack and all its sizes' : 'this snack'}</button>
+                  </>
+                )}
+              </div>
             </form>
           )}
 
@@ -369,7 +404,7 @@ export function AdminPage() {
                           <span>{stockBusyId === s.id ? 'Saving…' : isInStock ? 'In stock' : 'Out of stock'}</span>
                         </button>
                       </td>
-                      <td><button type="button" className="mc-mini" onClick={() => setEditingSku(structuredClone(s))}>Edit</button></td>
+                      <td><button type="button" className="mc-mini" onClick={() => openEditor(s)}>Edit / Delete</button></td>
                     </tr>
                   )
                 })}

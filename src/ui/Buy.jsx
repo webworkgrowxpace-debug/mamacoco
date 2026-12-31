@@ -18,7 +18,7 @@ export function Weight({ product, all = false }) {
         {product.weight}
         {all && product.sizes?.map((s) => {
           const live = byId(s.id) || s
-          return live.price ? `, or ${live.weight} at ${rupees(live.price)}` : ''
+          return live.price && live.isActive !== false ? `, or ${live.weight} at ${rupees(live.price)}` : ''
         })}
       </span>
       {product.egg && <EggMark short />}

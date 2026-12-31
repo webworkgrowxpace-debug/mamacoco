@@ -1056,6 +1056,17 @@ export function createLocalApiMiddleware(env) {
           return sendJson(res, { ok: true, id, inStock: s.inStock })
         }
 
+        if (action === 'delete-sku') {
+          const id = String(body.id || '').trim()
+          if (!db.skus.some((x) => x.id === id)) return sendJson(res, { error: 'Snack not found.' }, 404)
+          const left = db.skus.filter((x) => x.id !== id && x.of !== id)
+          if (!left.length) return sendJson(res, { error: 'This is the last snack in the shop, so it cannot be deleted.' }, 409)
+          const deleted = db.skus.length - left.length
+          db.skus = left
+          saveDb(db)
+          return sendJson(res, { ok: true, deleted })
+        }
+
         const buildReviewLinksForOrder = (ord) => {
           const base = buildSiteOrigin(env, req)
           const seen = new Set()

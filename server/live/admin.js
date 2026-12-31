@@ -60,8 +60,9 @@ async function reviewLinks(order) {
   const known = new Map((await all('SELECT sku, parent_id, name FROM products')).map((r) => [r.sku, r]))
   const links = new Map()
   for (const it of order.items) {
-    const id = known.get(it.sku)?.parent_id || it.sku
-    if (id && !links.has(id)) links.set(id, { productId: id, name: it.name, url: `${siteUrl()}/snack/${encodeURIComponent(id)}/reviews` })
+    if (!known.has(it.sku)) continue // deleted since: its page is gone
+    const id = known.get(it.sku).parent_id || it.sku
+    if (!links.has(id)) links.set(id, { productId: id, name: it.name, url: `${siteUrl()}/snack/${encodeURIComponent(id)}/reviews` })
   }
   return [...links.values()]
 }
@@ -110,6 +111,16 @@ const actions = {
     if (!await one('SELECT sku FROM products WHERE sku = ?', [id])) fail('Snack not found.', 404)
     await run('UPDATE products SET in_stock = ? WHERE sku = ?', [flag(body.inStock), id])
     return { ok: true, id, inStock: Boolean(body.inStock) }
+  },
+
+  /** Deletes one size, or a whole snack with its sizes. Placed orders keep their own copy of names and prices. */
+  async 'delete-sku'(body) {
+    const id = text(body.id)
+    if (!id || !await one('SELECT sku FROM products WHERE sku = ?', [id])) fail('Snack not found.', 404)
+    // An empty table is filled again with the starting snacks, so the last one stays.
+    if (!await one('SELECT sku FROM products WHERE sku <> ? AND (parent_id IS NULL OR parent_id <> ?) LIMIT 1', [id, id])) fail('This is the last snack in the shop, so it cannot be deleted.', 409)
+    const gone = await run('DELETE FROM products WHERE sku = ? OR parent_id = ?', [id, id])
+    return { ok: true, deleted: gone.affectedRows }
   },
 
   async 'update-order-status'(body) {
