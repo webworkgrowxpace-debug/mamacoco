@@ -200,6 +200,21 @@ async function checkOtp(key, code) {
   if (!await checkPassword(otp, record.otp_hash)) fail('Incorrect code. Please check the latest message and try again.', 401)
 }
 
+const isAdminEmail = (email) => Boolean(email) && email === setting('ADMIN_EMAIL').toLowerCase()
+
+/** The first sign-in with ADMIN_EMAIL and ADMIN_PASSWORD makes the admin account. After that its own password counts. */
+async function firstAdmin(email, password) {
+  const secret = setting('ADMIN_PASSWORD')
+  // The example passwords are public, so they never open the admin account.
+  if (!isAdminEmail(email) || secret.length < 6 || /^(admin123$|change_me|put_|replace_)/i.test(secret) || !same(secret, password)) return null
+  try {
+    await run("INSERT INTO users (email, password_hash, role, full_name, phone, address, town, pin) VALUES (?, ?, 'admin', 'Mama Coco Admin', '', '', '', '')", [email, await hashPassword(secret)])
+  } catch (err) {
+    if (!isDuplicate(err)) throw err
+  }
+  return one('SELECT * FROM users WHERE email = ?', [email])
+}
+
 const actions = {
   async logout({ req, res }) {
     const token = cookieToken(req)
@@ -222,12 +237,7 @@ const actions = {
     if (!isMobile(phone) && !(byEmail && !phone)) fail('Please enter a valid 10-digit WhatsApp mobile number.')
     if (await one('SELECT id FROM users WHERE email = ?', [email])) fail('An account with this email already exists.', 409)
 
-    const isAdmin = email === setting('ADMIN_EMAIL').toLowerCase()
-    if (isAdmin) {
-      const secret = setting('ADMIN_PASSWORD')
-      // The example passwords are public, so they never open the admin account.
-      if (!secret || /^(admin123$|change_me|put_|replace_)/i.test(secret) || !same(secret, password)) fail('This email is reserved. Create it with the ADMIN_PASSWORD set on the server.', 403)
-    }
+    if (isAdminEmail(email)) fail('This email is reserved for the shop. Please use Email sign in.', 403)
     if (fullName.length > 120 || town.length > 120 || address.length > 500) fail('One of these details is too long. Please shorten it.')
 
     // A number proven here lets OTP sign-in open this same account later. With email, a number is only noted.
@@ -246,7 +256,7 @@ const actions = {
     let id
     try {
       id = (await run('INSERT INTO users (email, password_hash, role, full_name, phone, address, town, pin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [email, await hashPassword(password), isAdmin ? 'admin' : 'customer', fullName, phone, address, town, pin])).insertId
+        [email, await hashPassword(password), 'customer', fullName, phone, address, town, pin])).insertId
     } catch (err) {
       if (isDuplicate(err)) fail('An account with this email already exists.', 409)
       throw err
@@ -265,8 +275,9 @@ const actions = {
     const key = sha256(`${email}|${clientIp(req)}`) // 8 wrong tries per email and connection, then a 15 minute wait
     const fails = await one('SELECT COUNT(*) AS n FROM login_attempts WHERE attempt_key = ? AND created_at > (NOW() - INTERVAL 15 MINUTE)', [key])
     if (fails.n >= MAX_LOGIN_FAILS) fail('Too many wrong tries. Please wait 15 minutes and try again.', 429)
-    const user = await one('SELECT * FROM users WHERE email = ?', [email])
-    if (!user || !await checkPassword(String(body.password ?? '').slice(0, 200), user.password_hash)) {
+    const password = String(body.password ?? '').slice(0, 200)
+    let user = await one('SELECT * FROM users WHERE email = ?', [email])
+    if (user ? !await checkPassword(password, user.password_hash) : !(user = await firstAdmin(email, password))) {
       await run('INSERT INTO login_attempts (attempt_key) VALUES (?)', [key])
       fail('Incorrect email or password.', 401)
     }

@@ -31,7 +31,7 @@ Check: `https://mamacoco-foods.com/api/health` answers `{"ok":true}`. If not, th
 
 ## 3. Make the admin account
 
-On the site: Account -> Create account, with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The WhatsApp number given there gets a code, and can sign in as admin by OTP afterwards.
+On the site: Account -> Email sign in, with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The first sign-in makes the admin account. Changing `ADMIN_PASSWORD` later does not change the password of an account that already exists.
 
 ## 4. Webhooks
 
