@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { categories, products } from '../data/products'
-import { site } from '../data/site'
+import { policies, site } from '../data/site'
 import { bitSize } from '../data/story'
 import { useCart } from '../lib/cart'
 import { useCatalog } from '../lib/catalogStore'
@@ -630,8 +630,8 @@ export function ShopPage({ openSnack }) {
             <li><Link to="/">Story &amp; home</Link></li>
             <li><button type="button" onClick={() => goHomeSection('#hamper')}>Gift hamper</button></li>
             <li><Link to="/account">Your account</Link></li>
-            <li><Link to="/privacy">Privacy Policy</Link></li>
           </ul>
+          <nav className="policy-links" aria-label="Help and policies">{policies.map((p) => <Link key={p.to} to={p.to}>{p.label}</Link>)}</nav>
           <p className="shop-foot-end">
             <span>© {new Date().getFullYear()} {site.address[0]}</span>
             <span lang="ml">സ്നേഹത്തോടെ, അമ്മ</span>

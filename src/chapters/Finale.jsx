@@ -1,5 +1,5 @@
 import { gsap, goTo, useScene } from '../lib/motion'
-import { site } from '../data/site'
+import { policies, site } from '../data/site'
 import { useCart } from '../lib/cart'
 import { rupees, whatsappUrl } from '../lib/order'
 import { Link } from '../lib/router'
@@ -48,10 +48,10 @@ export function Finale() {
           <li><a href="#hamper" onClick={follow}>Gift hamper</a></li>
         </ul>
         <a className="btn" href={whatsappUrl('Hello Mama Coco!')} target="_blank" rel="noreferrer"><span>Say hello on WhatsApp</span><Icon name="out" size={16} /></a>
+        <nav className="policy-links" aria-label="Help and policies">{policies.map((p) => <Link key={p.to} to={p.to}>{p.label}</Link>)}</nav>
         <p className="foot-end">
           <span>© {new Date().getFullYear()} {site.address[0]}</span>
           <span lang="ml">സ്നേഹത്തോടെ, അമ്മ</span>
-          <Link to="/privacy">Privacy Policy</Link>
           <a href="#top" onClick={follow}>Back to the top</a>
         </p>
       </div>

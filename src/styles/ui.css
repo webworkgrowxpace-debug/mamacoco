@@ -201,6 +201,8 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 }
 .mc-page { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
 .mc-page-narrow { max-width: 560px; }
+.policy-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 26px; }
+.policy-links a { padding: 10px 0; color: inherit; text-underline-offset: 4px; }
 .mc-page-text { max-width: 760px; }
 .mc-text { line-height: 1.6; }
 .mc-text h2 { margin-top: 12px; }

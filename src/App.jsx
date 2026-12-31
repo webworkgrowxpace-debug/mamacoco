@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { byId as staticById, sizesOf } from './data/products'
+import { policies } from './data/site'
 import { AuthProvider } from './lib/auth'
 import { CatalogProvider } from './lib/catalogStore'
 import { CartProvider } from './lib/cart'
@@ -19,7 +20,7 @@ import { Finale } from './chapters/Finale'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
 import { OrderPage } from './pages/OrderPage'
-import { PrivacyPage } from './pages/PrivacyPage'
+import { PolicyPage } from './pages/PolicyPages'
 import { ShopPage } from './pages/ShopPage'
 
 const chapters = [Ingredients, Table, Day, Pantry, Seven, Hamper]
@@ -60,6 +61,7 @@ function Storefront() {
   const orderNumber = path.startsWith('/order/') ? decodeURIComponent(path.slice(7)) : undefined
   const isSnackPath = /^\/snack\/[\w-]+(?:\/reviews)?\/?$/.test(path)
   const backdropHome = isSnackPath && history.state?.snackFrom === '/'
+  const policy = policies.find((p) => p.to === path)
   const isHome = path === '/' || path === '' || backdropHome
 
   useEffect(() => {
@@ -83,11 +85,11 @@ function Storefront() {
     }
     if (path === '/account') document.title = 'Your Account · Mama Coco'
     else if (path === '/admin') document.title = 'Admin · Mama Coco'
-    else if (path === '/privacy') document.title = 'Privacy Policy · Mama Coco'
+    else if (policy) document.title = `${policy.label} · Mama Coco`
     else if (path === '/shop') document.title = 'Shop · Mama Coco'
     else if (orderNumber) document.title = `Order #${orderNumber} · Mama Coco`
     else document.title = 'Mama Coco | Homemade cookies, bars and mixes from Kerala'
-  }, [path, orderNumber, snack.id])
+  }, [path, orderNumber, snack.id, policy])
 
   return (
     <>
@@ -110,8 +112,8 @@ function Storefront() {
         <main id="main-content" className="mc-shell"><AccountPage /></main>
       ) : path === '/admin' ? (
         <main id="main-content" className="mc-shell"><AdminPage /></main>
-      ) : path === '/privacy' ? (
-        <main id="main-content" className="mc-shell"><PrivacyPage /></main>
+      ) : policy ? (
+        <main id="main-content" className="mc-shell"><PolicyPage path={path} /></main>
       ) : orderNumber ? (
         <main id="main-content" className="mc-shell"><OrderPage key={orderNumber} orderNumber={orderNumber} search={search} /></main>
       ) : (
