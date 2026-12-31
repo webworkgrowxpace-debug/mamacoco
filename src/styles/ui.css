@@ -201,6 +201,13 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 }
 .mc-page { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
 .mc-page-narrow { max-width: 560px; }
+.mc-page-text { max-width: 760px; }
+.mc-text { line-height: 1.6; }
+.mc-text h2 { margin-top: 12px; }
+.mc-text ul { display: grid; gap: 8px; padding-left: 1.2em; list-style: disc; }
+.mc-text a { color: var(--terra); font-weight: 700; text-underline-offset: 3px; }
+.mc-text address { font-style: normal; }
+.mc-text address span { display: block; }
 .mc-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .mc-page-head h1 { font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.4rem); line-height: .98; font-stretch: 74%; margin-top: 6px; overflow-wrap: anywhere; }
 .mc-card { background: #fffaf0; border: 3px solid var(--cocoa); box-shadow: 5px 5px 0 var(--cocoa); padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; min-width: 0; }

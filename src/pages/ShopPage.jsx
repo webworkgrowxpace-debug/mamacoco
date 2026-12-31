@@ -630,6 +630,7 @@ export function ShopPage({ openSnack }) {
             <li><Link to="/">Story &amp; home</Link></li>
             <li><button type="button" onClick={() => goHomeSection('#hamper')}>Gift hamper</button></li>
             <li><Link to="/account">Your account</Link></li>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
           </ul>
           <p className="shop-foot-end">
             <span>© {new Date().getFullYear()} {site.address[0]}</span>

@@ -19,6 +19,7 @@ import { Finale } from './chapters/Finale'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
 import { OrderPage } from './pages/OrderPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { ShopPage } from './pages/ShopPage'
 
 const chapters = [Ingredients, Table, Day, Pantry, Seven, Hamper]
@@ -82,6 +83,7 @@ function Storefront() {
     }
     if (path === '/account') document.title = 'Your Account · Mama Coco'
     else if (path === '/admin') document.title = 'Admin · Mama Coco'
+    else if (path === '/privacy') document.title = 'Privacy Policy · Mama Coco'
     else if (path === '/shop') document.title = 'Shop · Mama Coco'
     else if (orderNumber) document.title = `Order #${orderNumber} · Mama Coco`
     else document.title = 'Mama Coco | Homemade cookies, bars and mixes from Kerala'
@@ -108,6 +110,8 @@ function Storefront() {
         <main id="main-content" className="mc-shell"><AccountPage /></main>
       ) : path === '/admin' ? (
         <main id="main-content" className="mc-shell"><AdminPage /></main>
+      ) : path === '/privacy' ? (
+        <main id="main-content" className="mc-shell"><PrivacyPage /></main>
       ) : orderNumber ? (
         <main id="main-content" className="mc-shell"><OrderPage key={orderNumber} orderNumber={orderNumber} search={search} /></main>
       ) : (

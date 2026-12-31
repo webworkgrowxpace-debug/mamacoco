@@ -51,6 +51,7 @@ export function Finale() {
         <p className="foot-end">
           <span>© {new Date().getFullYear()} {site.address[0]}</span>
           <span lang="ml">സ്നേഹത്തോടെ, അമ്മ</span>
+          <Link to="/privacy">Privacy Policy</Link>
           <a href="#top" onClick={follow}>Back to the top</a>
         </p>
       </div>
