@@ -9,7 +9,7 @@ import { checkout } from './checkout.js'
 import { Reply } from './core.js'
 import { loadSkus, one, shippingSettings } from './db.js'
 import { orders, shippingRate } from './orders.js'
-import { pageRenderer } from './pages.js'
+import { pageRenderer, robots, sitemap } from './pages.js'
 import { reviews } from './reviews.js'
 import { razorpayWebhook, whatsappWebhook } from './webhooks.js'
 
@@ -72,12 +72,15 @@ export function createApp() {
   app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); next() })
   app.use(compression())
   app.all('/api/:name', express.raw({ type: () => true, limit: '500kb' }), api)
+  app.get('/robots.txt', (req, res) => { res.type('text/plain').send(robots()) })
+  app.get('/sitemap.xml', async (req, res) => { res.type('application/xml').send(await sitemap()) })
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', index: false, redirect: false }))
   app.use(express.static(dist, { maxAge: '1h', index: false, redirect: false, setHeaders: (res, file) => { if (file.endsWith('.html')) res.set('Cache-Control', 'no-cache') } }))
   app.use(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' })
     if (req.path.startsWith('/api/') || /\.[a-z0-9]{2,5}$/i.test(req.path)) return res.status(404).type('text/plain').send('Not found')
-    return res.set('Cache-Control', 'no-cache').type('html').send(await page(req.path))
+    const { html, status } = await page(req.path)
+    return res.status(status).set('Cache-Control', 'no-cache').type('html').send(html)
   })
   // Express knows an error handler by its four arguments.
   app.use((err, req, res, next) => {
