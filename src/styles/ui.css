@@ -470,3 +470,9 @@ label em { font-style: normal; font-weight: 600; font-size: .95rem; color: #a332
 }
 .mc-review-card.is-mine { background: #fff7e4; box-shadow: 3px 3px 0 var(--cocoa); }
 .mc-review-body { white-space: pre-line; line-height: 1.45; }
+
+/* Who built the shop, last in both footers */
+.credit { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font-size: .92rem; text-decoration: none; }
+.credit img { width: auto; height: 28px; }
+.credit img + img { height: 24px; margin-left: -3px; }
+.foot address a, .shop-footer address a { display: inline-block; padding: 10px 0; text-underline-offset: 4px; }

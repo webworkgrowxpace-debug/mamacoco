@@ -8,6 +8,7 @@ import { goTo, gsap, isCalm } from '../lib/motion'
 import { rupees, whatsappUrl } from '../lib/order'
 import { Link, navigate } from '../lib/router'
 import { Buy, Price } from '../ui/Buy'
+import { Credit } from '../ui/Credit'
 import { Fit } from '../ui/Fit'
 import { EggMark, Icon } from '../ui/Icon'
 import { Note } from '../ui/Note'
@@ -625,6 +626,7 @@ export function ShopPage({ openSnack }) {
           <Link to="/" className="shop-foot-mark" aria-label="Mama Coco home" />
           <address>
             {site.address.map((line) => <span key={line}>{line}</span>)}
+            <a href={`tel:+${site.whatsapp}`}>Call {site.phone}</a>
           </address>
           <ul className="shop-foot-links">
             <li><Link to="/">Story &amp; home</Link></li>
@@ -639,6 +641,7 @@ export function ShopPage({ openSnack }) {
               Back to top
             </button>
           </p>
+          <Credit />
         </div>
       </footer>
 

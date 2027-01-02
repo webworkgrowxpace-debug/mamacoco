@@ -5,6 +5,7 @@ import { useCatalog } from '../lib/catalogStore'
 import { rupees, whatsappUrl } from '../lib/order'
 import { Link } from '../lib/router'
 import { Fit } from '../ui/Fit'
+import { Credit } from '../ui/Credit'
 import { Bit, Mama } from '../ui/Pack'
 import { Icon } from '../ui/Icon'
 import './finale.css'
@@ -42,7 +43,7 @@ export function Finale() {
       </button>
       <div className="foot">
         <span className="foot-mark" role="img" aria-label="Mama Coco, homemade with love" />
-        <address>{site.address.map((l) => <span key={l}>{l}</span>)}</address>
+        <address>{site.address.map((l) => <span key={l}>{l}</span>)}<a href={`tel:+${site.whatsapp}`}>Call {site.phone}</a></address>
         <ul>
           <li><Link to="/shop">Shop all snacks</Link></li>
           <li><a href="#pantry" onClick={follow}>The pantry</a></li>
@@ -56,6 +57,7 @@ export function Finale() {
           <span lang="ml">സ്നേഹത്തോടെ, അമ്മ</span>
           <a href="#top" onClick={follow}>Back to the top</a>
         </p>
+        <Credit />
       </div>
     </footer>
   )

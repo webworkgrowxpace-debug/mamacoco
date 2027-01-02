@@ -2,6 +2,7 @@
 export const site = {
   box: 'snackBox', // what the cart is called, everywhere on the site
   whatsapp: '917558888422',
+  phone: '75588 88422',
   email: 'info@mamacocofoods.com',
   address: ['Mama Coco Food Products', 'Home Based Unit, Chelamattom', 'Ernakulam, Kerala 683550'],
 }
